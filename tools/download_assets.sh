@@ -23,4 +23,34 @@ download_set cobblestone_01
   cd app/src/main/assets
   find textures -type f -name '*.jpg' -print0 | sort -z | xargs -0 sha256sum > TEXTURE_SHA256SUMS.txt
 )
-echo "Texture download and checksum generation: OK"
+echo "Downloading CC0 vehicle models and loader..."
+mkdir -p app/src/main/assets/models
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-car-6f062e21/download" \
+  --output app/src/main/assets/models/low-poly-city-car.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-bus-49c04273/download" \
+  --output app/src/main/assets/models/low-poly-city-bus.glb
+test -s app/src/main/assets/models/low-poly-city-car.glb
+test -s app/src/main/assets/models/low-poly-city-bus.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" \
+  --output app/src/main/assets/GLTFLoader.js
+python3 - <<'PY'
+from pathlib import Path
+p = Path("app/src/main/assets/GLTFLoader.js")
+s = p.read_text(encoding="utf-8")
+if "from 'three';" not in s:
+    raise SystemExit("GLTFLoader import contract changed; refusing an unpatched loader.")
+s = s.replace("from 'three';", "from './three.module.js';")
+p.write_text(s, encoding="utf-8")
+if "from './three.module.js';" not in s:
+    raise SystemExit("GLTFLoader local import patch failed.")
+PY
+(
+  cd app/src/main/assets
+  find models -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum >> TEXTURE_SHA256SUMS.txt
+  sha256sum GLTFLoader.js >> TEXTURE_SHA256SUMS.txt
+)
+ls -lh app/src/main/assets/models app/src/main/assets/GLTFLoader.js
+echo "CC0 vehicle models and local GLTF loader: OK"
