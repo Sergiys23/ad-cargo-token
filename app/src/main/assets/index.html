@@ -35,12 +35,6 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
-const ambience={
-  traffic:new Audio(isAndroidAssetHost?'./audio/street-and-roads.mp3':'https://bigsoundbank.com/UPLOAD/mp3/608.mp3'),
-  garden:new Audio(isAndroidAssetHost?'./audio/city-garden.mp3':'https://bigsoundbank.com/UPLOAD/mp3/2457.mp3'),
-  centre:new Audio(isAndroidAssetHost?'./audio/city-centre.mp3':'https://bigsoundbank.com/UPLOAD/mp3/2762.mp3')
-};
-Object.values(ambience).forEach(track=>{track.loop=true;track.preload='none';track.volume=0});
 const footstepSets={concrete:[],grass:[],carpet:[]};
 if(isAndroidAssetHost){
   for(const surface of Object.keys(footstepSets)){
@@ -51,37 +45,78 @@ if(isAndroidAssetHost){
     }
   }
 }
-let soundEnabled=false,footstepCooldown=0;
+let soundEnabled=false,footstepCooldown=0,audioContext=null,ambientNodes=null,birdTimer=null;
 const soundButton=document.querySelector('#soundToggle');
+function makeNoiseBuffer(ctx,seconds=4){
+  const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*seconds),ctx.sampleRate);
+  const data=buffer.getChannelData(0);let last=0;
+  for(let i=0;i<data.length;i++){const white=Math.random()*2-1;last=last*.965+white*.035;data[i]=last*2.6;}
+  return buffer;
+}
+function makeAmbientLayer(ctx,master,type,frequency,volume){
+  const source=ctx.createBufferSource();source.buffer=makeNoiseBuffer(ctx);source.loop=true;
+  const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=frequency;filter.Q.value=.65;
+  const gain=ctx.createGain();gain.gain.value=volume;
+  source.connect(filter).connect(gain).connect(master);source.start();
+  return {source,filter,gain};
+}
+function playBirdChirp(){
+  if(!soundEnabled||!audioContext||document.hidden)return;
+  const ctx=audioContext,now=ctx.currentTime;
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+  const f=2200+Math.random()*1100,duration=.16+Math.random()*.16;
+  osc.type='sine';osc.frequency.setValueAtTime(f,now);
+  osc.frequency.exponentialRampToValueAtTime(f*(1.12+Math.random()*.18),now+duration*.45);
+  osc.frequency.exponentialRampToValueAtTime(f*.88,now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.014,now+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  pan.pan.value=Math.random()*1.6-.8;
+  osc.connect(gain).connect(pan).connect(ambientNodes.master);
+  osc.start(now);osc.stop(now+duration+.02);
+  birdTimer=setTimeout(playBirdChirp,1800+Math.random()*4200);
+}
+function startProceduralAmbience(){
+  if(audioContext)return;
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)throw new Error('Web Audio is unavailable');
+  audioContext=new Ctx();
+  const master=audioContext.createGain();master.gain.value=.42;master.connect(audioContext.destination);
+  const traffic=makeAmbientLayer(audioContext,master,'lowpass',850,.18);
+  const parkWind=makeAmbientLayer(audioContext,master,'lowpass',1500,.10);
+  const city=makeAmbientLayer(audioContext,master,'bandpass',460,.035);
+  ambientNodes={master,traffic,parkWind,city};
+  updateAudioMix();playBirdChirp();
+}
 function updateAudioMix(){
+  if(!ambientNodes||!audioContext)return;
   const parkDistance=Math.hypot(player.position.x,player.position.z);
   const parkMix=THREE.MathUtils.clamp(1-parkDistance/34,0,1);
-  ambience.traffic.volume=soundEnabled?.16*(1-parkMix*.72):0;
-  ambience.garden.volume=soundEnabled?.17*parkMix:0;
-  ambience.centre.volume=soundEnabled?.055:0;
+  ambientNodes.traffic.gain.gain.setTargetAtTime(soundEnabled?.18*(1-parkMix*.72):0,audioContext.currentTime,.7);
+  ambientNodes.parkWind.gain.gain.setTargetAtTime(soundEnabled?.12*parkMix:0,audioContext.currentTime,.7);
+  ambientNodes.city.gain.gain.setTargetAtTime(soundEnabled?.035:0,audioContext.currentTime,.7);
 }
 async function setSoundEnabled(enabled){
   soundEnabled=enabled;
   if(soundEnabled){
     try{
-      await Promise.all(Object.values(ambience).map(track=>track.play()));
-      soundButton.textContent='🔊 Звук увімкнено';
-      updateAudioMix();
+      startProceduralAmbience();await audioContext.resume();
+      soundButton.textContent='🔊 Звук увімкнено';updateAudioMix();
     }catch(error){
-      soundEnabled=false;Object.values(ambience).forEach(track=>track.pause());
-      soundButton.textContent='🔇 Звук';
-      showToast('Не вдалося запустити аудіо. Перевір підключення або повтори натискання.');
-      console.warn('Audio playback was blocked:',error);
+      soundEnabled=false;soundButton.textContent='🔇 Звук';
+      showToast('Аудіосистема не підтримується на цьому пристрої.');
+      console.warn('Procedural ambience unavailable:',error);
     }
   }else{
-    Object.values(ambience).forEach(track=>{track.pause();track.currentTime=0});
+    if(birdTimer){clearTimeout(birdTimer);birdTimer=null;}
+    if(audioContext){await audioContext.close();audioContext=null;ambientNodes=null;}
     soundButton.textContent='🔇 Звук';
   }
 }
 soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){Object.values(ambience).forEach(track=>track.pause());}
-  else if(soundEnabled){Object.values(ambience).forEach(track=>track.play().catch(()=>{}));}
+  if(!audioContext)return;
+  if(document.hidden)audioContext.suspend().catch(()=>{});
+  else if(soundEnabled)audioContext.resume().catch(()=>{});
 });
 function playFootstep(){
   if(!soundEnabled||!isAndroidAssetHost)return;
