@@ -37,9 +37,6 @@ These models are placed only in the Android scene at their real approximate dime
 | Concrete | Residential and office building façades | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/concrete |
 | Clay Roof Tiles 02 | Sloped roofs of the historic buildings | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/clay_roof_tiles_02 |
 
-| Street and Roads | Vehicle/crossroads ambience, blended outside Korpusnyi Garden | MP3, 2:06, CC0 | https://bigsoundbank.com/street-and-roads-s0608.html |
-| City garden atmosphere | Park ambience near Korpusnyi Garden | MP3, 1:12, CC0 | https://sfxjar.com/city/ (BigSoundBank source recording) |
-| City centre #1 | Low-level urban background layer | MP3, 2:38, CC0 | https://sfxjar.com/city/ (BigSoundBank source recording) |
 | Kenney Impact Sounds | Five randomized footstep variations each for concrete, grass and carpet | OGG, CC0 | https://kenney.nl/assets/impact-sounds |
 
 The three field recordings are generic European ambience recordings, not recordings made in Poltava. The game crossfades the garden recording near Korpusnyi Garden and road ambience farther away. Footsteps are played on concrete, grass and carpet surfaces when sound is enabled. Audio is muted by default until the player taps the sound control.
