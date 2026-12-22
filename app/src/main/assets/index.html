@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101923"><meta name="description" content="Urban Life 3D — мобільний симулятор сучасного життя."><link rel="manifest" href="./manifest.webmanifest"><title>Urban Life 3D</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#f4f7fb;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#101923c9;border:1px solid #ffffff22;border-radius:15px;padding:10px 12px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004}.brand{font-size:12px;letter-spacing:2px;color:#9db4c8;font-weight:800}.money{font-size:20px;font-weight:900;color:#8cf0bb}.stats{width:min(45vw,190px);display:grid;gap:6px}.stat{display:grid;grid-template-columns:55px 1fr;gap:6px;align-items:center;font-size:10px;color:#cbd5df}.bar{height:6px;background:#ffffff22;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#73d8aa;width:80%;border-radius:9px}.mission{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;font-size:12px}.bottom{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.joystick{width:116px;height:116px;border-radius:50%;background:#16253699;border:1px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce8f3cc;left:33px;top:33px;box-shadow:0 4px 12px #0007}.actions{display:grid;grid-template-columns:repeat(2, minmax(76px,1fr));gap:8px;pointer-events:auto}.act{border:1px solid #ffffff33;background:#172737e8;color:white;border-radius:13px;padding:12px 10px;font-weight:800;font-size:12px;min-height:48px;touch-action:manipulation}.act:active{background:#31536b}.minimap-wrap{position:absolute;left:14px;top:108px;width:124px;height:124px;border:1px solid #ffffff44;border-radius:16px;background:#101923e8;padding:5px;box-shadow:0 8px 24px #0005;pointer-events:none}.minimap-title{position:absolute;top:8px;left:12px;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#e4edf4;z-index:1;text-shadow:0 1px 3px #000}.minimap-wrap canvas{width:112px;height:112px;border-radius:12px;display:block}.sound-toggle{position:absolute;right:14px;top:112px;z-index:12;border:1px solid #ffffff44;background:#172737e8;color:white;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);font-size:10px;color:#d5e1ebaa;white-space:nowrap}.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101923ed;border:1px solid #ffffff33;border-radius:16px;padding:18px 22px;text-align:center;display:none;max-width:85vw}.center{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff9;box-shadow:0 0 0 3px #0004}
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#f4f7fb;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#101923c9;border:1px solid #ffffff22;border-radius:15px;padding:10px 12px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004}.brand{font-size:12px;letter-spacing:2px;color:#9db4c8;font-weight:800}.money{font-size:20px;font-weight:900;color:#8cf0bb}.stats{width:min(45vw,190px);display:grid;gap:6px}.stat{display:grid;grid-template-columns:55px 1fr;gap:6px;align-items:center;font-size:10px;color:#cbd5df}.bar{height:6px;background:#ffffff22;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#73d8aa;width:80%;border-radius:9px}.mission{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;font-size:12px}.bottom{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.joystick{width:116px;height:116px;border-radius:50%;background:#16253699;border:1px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce8f3cc;left:33px;top:33px;box-shadow:0 4px 12px #0007}.actions{display:grid;grid-template-columns:repeat(2, minmax(76px,1fr));gap:8px;pointer-events:auto}.act{border:1px solid #ffffff33;background:#172737e8;color:white;border-radius:13px;padding:12px 10px;font-weight:800;font-size:12px;min-height:48px;touch-action:manipulation}.act:active{background:#31536b}.act.jump{background:#284a60;border-color:#8bc5e6}.minimap-wrap{position:absolute;left:14px;top:108px;width:124px;height:124px;border:1px solid #ffffff44;border-radius:16px;background:#101923e8;padding:5px;box-shadow:0 8px 24px #0005;pointer-events:none}.minimap-title{position:absolute;top:8px;left:12px;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#e4edf4;z-index:1;text-shadow:0 1px 3px #000}.minimap-wrap canvas{width:112px;height:112px;border-radius:12px;display:block}.sound-toggle{position:absolute;right:14px;top:112px;z-index:12;border:1px solid #ffffff44;background:#172737e8;color:white;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);font-size:10px;color:#d5e1ebaa;white-space:nowrap}.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101923ed;border:1px solid #ffffff33;border-radius:16px;padding:18px 22px;text-align:center;display:none;max-width:85vw}.center{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff9;box-shadow:0 0 0 3px #0004}
 @media(min-width:800px){.bottom{max-width:850px;left:50%;right:auto;width:calc(100% - 40px);transform:translateX(-50%)}}
 </style></head><body><div id="game"></div><div id="hud">
 <div class="top"><div class="panel"><div class="brand">URBAN LIFE <span style="color:#8cf0bb">3D</span></div><div id="clock" style="font-size:18px;font-weight:900">08:00</div><div id="weather" style="font-size:10px;color:#a8bacb">ПОЛТАВА · ЯСНО</div></div><div class="panel stats"><div class="stat">Енергія<div class="bar"><i id="energy"></i></div></div><div class="stat">Голод<div class="bar"><i id="hunger"></i></div></div><div class="stat">Настрій<div class="bar"><i id="mood"></i></div></div></div><div class="panel"><div style="font-size:10px;color:#9db4c8">БАЛАНС</div><div class="money" id="cash">₴ 2 500</div></div></div>
 <div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><button class="sound-toggle" id="soundToggle" type="button">🔇 Звук</button><div class="minimap-wrap"><div class="minimap-title">ПОЛТАВА · МАПА</div><canvas id="miniMap" width="220" height="220"></canvas></div><div class="center"></div>
-<div class="hint">Лівий джойстик · праворуч дії · рухай камерою свайпом</div>
-<div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button></div></div>
+<div class="hint">Джойстик — рух · свайп — огляд 360° · два пальці — масштаб · кнопка — стрибок</div>
+<div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button><button class="act jump" id="jump">⬆ Стрибок</button></div></div>
 <div class="toast" id="toast"></div></div>
 <script type="module">
 import * as THREE from './three.module.js';
@@ -17,9 +17,11 @@ const root=document.querySelector('#game'), scene=new THREE.Scene();scene.backgr
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f4ff,0x63735c,2));const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const worldColliders=[];
+function addCircleCollider(x,z,r){worldColliders.push({x,z,r});}
 // Ground is generated as a height-mapped mesh in the Poltava scene below.
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.5,7),mat(0x72513a));trunk.position.set(x,.75,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x39764c));crown.position.set(x,2,z);crown.castShadow=true;scene.add(crown)}
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.5,7),mat(0x72513a));trunk.position.set(x,.75,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x39764c));crown.position.set(x,2,z);crown.castShadow=true;scene.add(crown);addCircleCollider(x,z,.82)}
 // POLTAVA: central city layout, based on the Round Square and historic plateau.
 const terrainGeometry=new THREE.PlaneGeometry(220,220,88,88);
 const terrainPositions=terrainGeometry.attributes.position;
@@ -241,6 +243,7 @@ function cityLabel(text,x,y,z,scale=1){
 }
 function classicBuilding(x,z,angle,w,h,d,color){
   const g=new THREE.Group();g.position.set(x,poltavaGroundHeight(x),z);g.rotation.y=angle+Math.PI;scene.add(g);
+  addCircleCollider(x,z,Math.max(w,d)*.52+.65);
   const part=(px,py,pz,pw,ph,pd,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),mat(c));m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
   part(0,.35,0,w+1,.7,d+1,0x8d8a7d);const facade=part(0,h/2,0,w,h,d,color);tagPbr(facade,'brick',Math.max(2,w/2),Math.max(2,h/2));
   part(0,h+.13,0,w+.35,.26,d+.35,0xe3dccb);
@@ -265,6 +268,7 @@ function classicBuilding(x,z,angle,w,h,d,color){
 }
 function apartment(x,z,w,d,h,color){
   const g=new THREE.Group();g.position.set(x,poltavaGroundHeight(x),z);scene.add(g);
+  addCircleCollider(x,z,Math.max(w,d)*.52+.65);
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.y=h/2;b.castShadow=true;b.receiveShadow=true;tagPbr(b,'concrete',Math.max(2,w/3),Math.max(2,h/3));g.add(b);
   for(let y=2;y<h-1;y+=2.7)for(let xx=-w/2+1;xx<w/2-.5;xx+=2.4){
     const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,.08),mat(0x527c91,.35));
@@ -396,15 +400,26 @@ for(let x=-58;x<=58;x+=18){
 }
 
 // Functional buildings stay on the map, but now belong to a Poltava residential district.
-const office=box(29,0,5,10,8,9,0x397d9d);office.material=mat(0x397d9d);office.userData.kind='work';office.userData.label='Міський офіс';tagPbr(office,'concrete',3,3);
+const office=box(29,0,5,10,8,9,0x397d9d);addCircleCollider(29,5,5.8);office.material=mat(0x397d9d);office.userData.kind='work';office.userData.label='Міський офіс';tagPbr(office,'concrete',3,3);
 const officeSign=box(29,6,0,7,.9,.18,0xe7e2d3);
-const shop=box(-27,0,18,9,4.5,8,0xc18d55);shop.userData.kind='shop';tagPbr(shop,'brick',2.5,2);
+const shop=box(-27,0,18,9,4.5,8,0xc18d55);addCircleCollider(-27,18,5.5);shop.userData.kind='shop';tagPbr(shop,'brick',2.5,2);
 const shopRoof=box(-27,4.6,18,9.4,.35,8.4,0x6d4d39);
-const home=box(26,0,37,14,5,12,0x8b9b80);home.userData.kind='home';tagPbr(home,'concrete',3,2.5);
+const home=box(26,0,37,14,5,12,0x8b9b80);addCircleCollider(26,37,7.6);home.userData.kind='home';tagPbr(home,'concrete',3,2.5);
 for(let x=-52;x<=52;x+=13){
   if(Math.abs(x)<7)continue;
   box(x,.1,4.7,.13,4.1,.13,0x343b40);
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),mat(0xffe8a5));lamp.position.set(x,4.25,4.7);scene.add(lamp);
+}
+// Road markings, pedestrian crossings and parking bays around the central district.
+const markingMat=mat(0xe8e3d3,.72);
+function crosswalk(x,z,rotation=0){
+  const group=new THREE.Group();group.position.set(x,poltavaGroundHeight(x)+.09,z);group.rotation.y=rotation;scene.add(group);
+  for(let i=0;i<7;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.42,.025,3.6),markingMat);stripe.position.set((i-3)*.72,0,0);group.add(stripe);}
+}
+crosswalk(0,-19,0);crosswalk(0,19,0);crosswalk(-19,0,Math.PI/2);crosswalk(19,0,Math.PI/2);
+for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+  const bay=new THREE.Mesh(new THREE.BoxGeometry(2.45,.025,5.2),new THREE.MeshStandardMaterial({color:0xb8b6a9,roughness:.9,transparent:true,opacity:.6}));
+  bay.position.set(-54+col*2.8,.07,34+row*6);scene.add(bay);
 }
 cityLabel('РАЙОН КРУГЛОЇ ПЛОЩІ',-31,9,29,.7);
 
@@ -573,19 +588,73 @@ loadPoltavaPbr('brick','brick_wall_006');
 loadPoltavaPbr('concrete','concrete');
 loadPoltavaPbr('roof','clay_roof_tiles_02');
 
-// Player
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x315f8a));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd6aa86));head.position.y=1.85;player.add(head);scene.add(player);player.position.set(26,0,37);
-let yaw=0,move={x:0,y:0},cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
+// Player: articulated civilian character with clothing, face and walk-cycle pivots.
+const player=new THREE.Group();
+const skin=mat(0xc98f69,.78),hairMat=mat(0x33271f),jacketMat=mat(0x315f8a),shirtMat=mat(0xd9dedc),pantsMat=mat(0x26364a),shoeMat=mat(0x20252b),eyeMat=mat(0x211d1a);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.62,5,10),jacketMat);torso.position.y=1.27;torso.castShadow=true;player.add(torso);
+const shirt=new THREE.Mesh(new THREE.BoxGeometry(.19,.42,.12),shirtMat);shirt.position.set(0,1.31,-.292);player.add(shirt);
+const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.3),pantsMat);pelvis.position.y=.77;pelvis.castShadow=true;player.add(pelvis);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.19,10),skin);neck.position.y=1.73;player.add(neck);
+const head=new THREE.Group();head.position.set(0,1.98,0);player.add(head);
+const face=new THREE.Mesh(new THREE.SphereGeometry(.245,18,14),skin);face.scale.set(.91,1.12,.88);head.add(face);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.25,16,10,0,Math.PI*2,0,Math.PI*.58),hairMat);hair.position.set(0,.105,.025);head.add(hair);
+for(const side of [-1,1]){
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),skin);ear.position.set(side*.225,-.015,0);head.add(ear);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,8,8),eyeMat);eye.position.set(side*.083,.025,-.211);head.add(eye);
+  const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),hairMat);brow.position.set(side*.083,.077,-.208);head.add(brow);
+}
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),skin);nose.scale.set(.7,.85,.8);nose.position.set(0,-.035,-.224);head.add(nose);
+const mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),mat(0x7d3f3a));mouth.position.set(0,-.105,-.214);head.add(mouth);
+const armPivots=[],legPivots=[];
+function capsulePart(parent,r,length,material,y){
+  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,4,8),material);mesh.position.y=y;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.39,1.48,0);player.add(arm);armPivots.push(arm);
+  capsulePart(arm,.115,.39,jacketMat,-.29);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.11,9),shirtMat);cuff.position.y=-.54;arm.add(cuff);
+  capsulePart(arm,.085,.27,skin,-.69);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,9,8),skin);hand.position.y=-.87;arm.add(hand);
+  const leg=new THREE.Group();leg.position.set(side*.16,.73,0);player.add(leg);legPivots.push(leg);
+  capsulePart(leg,.135,.37,pantsMat,-.23);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,4,8),pantsMat);shin.position.y=-.59;leg.add(shin);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.38),shoeMat);shoe.position.set(0,-.84,-.075);shoe.castShadow=true;leg.add(shoe);
+}
+const backpack=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.18),mat(0x6a5943));backpack.position.set(0,1.22,.28);backpack.castShadow=true;player.add(backpack);
+scene.add(player);player.position.set(26,poltavaGroundHeight(26),37);
+let yaw=0,pitch=.48,cameraDistance=10,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
 const key={};addEventListener('keydown',e=>key[e.key.toLowerCase()]=true);addEventListener('keyup',e=>key[e.key.toLowerCase()]=false);
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;
 function joyMove(e){const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,44/(len||1));move.x=dx*k/44;move.y=dy*k/44;stick.style.transform='translate('+move.x*34+'px,'+move.y*34+'px)'}
 joy.addEventListener('pointerdown',e=>{joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyOn)joyMove(e)});['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,()=>{joyOn=false;move={x:0,y:0};stick.style.transform=''}));
-let drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){drag=true;lastX=e.clientX}});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+const cameraPointers=new Map();let lastPinchDistance=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.clientX<innerWidth*.28)return;
+  renderer.domElement.setPointerCapture(e.pointerId);
+  cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cameraPointers.size===2){const p=[...cameraPointers.values()];lastPinchDistance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(!cameraPointers.has(e.pointerId))return;
+  const previous=cameraPointers.get(e.pointerId),dx=e.clientX-previous.x,dy=e.clientY-previous.y;
+  cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cameraPointers.size===1){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.006,.12,1.28);}
+  else if(cameraPointers.size>=2){
+    const p=[...cameraPointers.values()],distance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    if(lastPinchDistance>0)cameraDistance=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-distance)*.018,5.5,17);
+    lastPinchDistance=distance;
+  }
+});
+function endCameraPointer(e){cameraPointers.delete(e.pointerId);if(cameraPointers.size<2)lastPinchDistance=0;}
+renderer.domElement.addEventListener('pointerup',endCameraPointer);
+renderer.domElement.addEventListener('pointercancel',endCameraPointer);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,5.5,17);e.preventDefault();},{passive:false});
 function notify(s){const el=document.querySelector('#toast');el.textContent=s;el.style.display='block';clearTimeout(notify.t);notify.t=setTimeout(()=>el.style.display='none',2300)}
-function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';document.querySelector('#clock').textContent=String(Math.floor(minutes/60)%24).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй у Полтаві, стеж за голодом та відпочивай удома':'Маршрут: дістанься Круглої площі'}
+function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';const totalMinutes=Math.floor(minutes)%1440;document.querySelector('#clock').textContent=String(Math.floor(totalMinutes/60)).padStart(2,'0')+':'+String(totalMinutes%60).padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй у Полтаві, стеж за голодом та відпочивай удома':'Маршрут: дістанься Круглої площі'}
 function save(showMessage=true){localStorage.setItem('urban-life-save-v2',JSON.stringify({version:2,x:player.position.x,z:player.position.z,cash,energy,hunger,mood,minutes,job}));if(showMessage)notify('Прогрес збережено на цьому пристрої')}
 function load(){try{const s=JSON.parse(localStorage.getItem('urban-life-save-v2')||localStorage.getItem('urban-life-save'));if(s){player.position.set(Number.isFinite(s.x)?s.x:0,0,Number.isFinite(s.z)?s.z:12);cash=Number.isFinite(s.cash)?s.cash:cash;energy=Number.isFinite(s.energy)?THREE.MathUtils.clamp(s.energy,0,100):energy;hunger=Number.isFinite(s.hunger)?THREE.MathUtils.clamp(s.hunger,0,100):hunger;mood=Number.isFinite(s.mood)?THREE.MathUtils.clamp(s.mood,0,100):mood;minutes=Number.isFinite(s.minutes)?s.minutes:minutes;job=!!s.job}}catch{}}
 load();document.querySelector('#save').onclick=()=>save(true);
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){velocity.y=7.1;grounded=false;energy=Math.max(0,energy-.7)}});
 document.querySelector('#rest').onclick=()=>{if(player.position.distanceTo(home.position)>11){notify('Підійди до будинку, щоб відпочити.');return}energy=Math.min(100,energy+48);mood=Math.min(100,mood+12);minutes+=360;hunger=Math.max(0,hunger-10);notify('Ти відпочив. Енергію відновлено.');updateHud();save(false)};
 document.querySelector('#work').onclick=()=>{if(player.position.distanceTo(office.position)>10){notify('Для роботи підійди до синього офісу.');return}if(!job){job=true;cash+=300;minutes+=30;energy=Math.max(0,energy-5);notify('Тебе взяли на роботу! Стартовий бонус ₴300.')}else if(energy<15){notify('Замало енергії. Відпочинь або поїж.')}else{cash+=850;energy=Math.max(0,energy-18);hunger=Math.max(0,hunger-12);minutes+=120;notify('Зміна завершена: +₴850')}updateHud()};document.querySelector('#eat').onclick=()=>{if(cash<120){notify('Не вистачає грошей на їжу.')}else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекусив. Голод зменшився.')}};
 document.querySelector('#interact').onclick=()=>{const workDistance=player.position.distanceTo(office.position),shopDistance=player.position.distanceTo(shop.position),homeDistance=player.position.distanceTo(home.position);if(workDistance<10){if(!job){job=true;cash+=300;notify('Вітаємо! Ти працевлаштований. Стартовий бонус ₴300.')}else notify('Ти на роботі. Натисни «Робота», щоб відпрацювати зміну.')}else if(shopDistance<10){if(cash<120)notify('Не вистачає грошей на перекус.');else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекус придбано за ₴120.')}}else if(homeDistance<12){energy=Math.min(100,energy+15);mood=Math.min(100,mood+5);notify('Трохи перепочив удома.')}else notify('Підійди до синього офісу, магазину або свого будинку.');updateHud()};
@@ -642,8 +711,24 @@ function drawMiniMap(){
   ctx.fillText('ЛЕВАДА',mapX(75),mapZ(59));
   ctx.restore();
 }
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky;const len=Math.hypot(ix,iy);if(len>.05){footstepCooldown-=dt;if(footstepCooldown<=0){playFootstep();footstepCooldown=.42}const speed=energy<10?2.2:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-iy/Math.max(1,len)*speed*dt);player.position.addScaledVector(right,ix/Math.max(1,len)*speed*dt);player.rotation.y=Math.atan2(-ix,-iy)+yaw;energy=Math.max(0,energy-.45*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x,-98,98);player.position.z=THREE.MathUtils.clamp(player.position.z,-98,98);
-const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,6.2,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);updateAudioMix();drawMiniMap();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;
+const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky,len=Math.hypot(ix,iy);
+const forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw),rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);
+let inputX=0,inputZ=0;if(len>.05){inputX=(forwardX*(-iy)+rightX*ix)/Math.max(1,len);inputZ=(forwardZ*(-iy)+rightZ*ix)/Math.max(1,len);}
+const maxSpeed=energy<10?2.0:4.7,accel=len>.05?11:8;
+velocity.x+=(inputX*maxSpeed-velocity.x)*Math.min(1,accel*dt);
+velocity.z+=(inputZ*maxSpeed-velocity.z)*Math.min(1,accel*dt);
+if(len>.05){footstepCooldown-=dt;if(footstepCooldown<=0){playFootstep();footstepCooldown=.42}player.rotation.y=Math.atan2(-inputX,-inputZ);energy=Math.max(0,energy-.22*dt);}
+const oldX=player.position.x,oldZ=player.position.z;
+player.position.x+=velocity.x*dt;player.position.z+=velocity.z*dt;
+player.position.x=THREE.MathUtils.clamp(player.position.x,-103,103);player.position.z=THREE.MathUtils.clamp(player.position.z,-103,103);
+for(const c of worldColliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,dist=Math.hypot(dx,dz),min=.58+c.r;if(dist<min){const nx=dist>.001?dx/dist:1,nz=dist>.001?dz/dist:0;player.position.x=c.x+nx*min;player.position.z=c.z+nz*min;const into=velocity.x*nx+velocity.z*nz;if(into<0){velocity.x-=into*nx;velocity.z-=into*nz;}}}
+const groundY=poltavaGroundHeight(player.position.x);velocity.y-=18*dt;player.position.y+=velocity.y*dt;
+if(player.position.y<=groundY){player.position.y=groundY;velocity.y=0;grounded=true;}else grounded=false;
+const horizontalSpeed=Math.hypot(velocity.x,velocity.z);
+if(horizontalSpeed>.22){walkPhase+=dt*Math.min(13,horizontalSpeed*2.5);const swing=Math.sin(walkPhase)*Math.min(.65,horizontalSpeed*.14);legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.72;armPivots[1].rotation.x=swing*.72;}else{for(const limb of [...legPivots,...armPivots])limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);}
+const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*cameraDistance*Math.cos(pitch),player.position.y+1.35+cameraDistance*Math.sin(pitch),player.position.z+Math.cos(yaw)*cameraDistance*Math.cos(pitch));
+camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);updateAudioMix();drawMiniMap();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
