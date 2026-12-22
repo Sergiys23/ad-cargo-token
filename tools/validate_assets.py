@@ -58,6 +58,12 @@ for required_asset in (
     "low-poly-city-apartment-building-low",
     "low-poly-city-office-building-low",
     "low-poly-character-casual-female-walking-static",
+    "low-poly-city-bus-stop",
+    "low-poly-city-traffic-light",
+    "low-poly-city-tree",
+    "low-poly-city-street-lamp",
+    "studio-apartment-30-m2-furnished",
+    "bus-shelter",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
 ):
