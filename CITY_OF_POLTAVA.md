@@ -33,6 +33,6 @@
 
 Центральний об'єкт Корпусного саду уточнений як Монумент Слави, відкритий 1811 року. У грі він відтворюється стилізовано: гранітний постамент, темна колона та золочений орел. Монумент є композиційним центром восьмипроменевої Круглої площі. Джерела: https://www.visitpoltava.com/en/historydata/view?id=3 та https://www.visitpoltava.com/en/mealdata/view?id=5.
 
-## Relative placement from geographic coordinates
+## Взаємне розташування за географічними координатами
 
 The first scene placed Ivanova Hora due north of the Round Square. This was corrected after checking published coordinates: the Round Square is listed at approximately 49.5907 N, 34.5501 E, while the White Arbor is at approximately 49.58152 N, 34.56957 E. The White Arbor is therefore southeast of the Round Square, by roughly 1.4 km east and 1.0 km south in straight-line components. The in-game landmarks now follow this relative orientation; road distances are still compressed for playable scale. Sources: https://travels.in.ua/en-US/object/554/corps-garden-round-square and https://mapcarta.com/W165189776.
