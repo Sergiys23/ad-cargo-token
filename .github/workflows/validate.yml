@@ -5,6 +5,14 @@ on:
     branches: [urban-life-3d]
   pull_request:
     branches: [urban-life-3d]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: urban-life-3d-validation
+  cancel-in-progress: true
 
 jobs:
   validate:
