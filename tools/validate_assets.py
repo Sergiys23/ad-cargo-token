@@ -29,15 +29,21 @@ if not android_html_path.is_file():
     print("Android game HTML asset is missing")
     sys.exit(1)
 android_html = android_html_path.read_text(encoding="utf-8")
-if android_html != html:
-    print("Root and Android game HTML assets are out of sync")
+cdn_import = "import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';"
+local_import = "import * as THREE from './three.module.js';"
+if html.count(cdn_import) != 1 or local_import in html:
+    print("Browser demo must use the CDN Three.js import")
+    sys.exit(1)
+expected_android_html = html.replace(cdn_import, local_import, 1)
+if android_html != expected_android_html:
+    print("Android game HTML must match the browser scene and use the local Three.js bundle")
     sys.exit(1)
 
 for landmark in ("КРУГЛА ПЛОЩА", "КОРПУСНИЙ САД", "БІЛА АЛЬТАНКА", "ВОРСКЛИ"):
     if landmark not in html:
         print(f"Missing Poltava landmark: {landmark}")
         sys.exit(1)
-if "import * as THREE from './three.module.js';" not in html:
+if local_import not in android_html:
     print("Three.js must be loaded from the local Android asset bundle")
     sys.exit(1)
 match = re.search(r'<script\s+type="module">([\s\S]*?)</script>', html)
