@@ -32,3 +32,7 @@ These models are placed only in the Android scene at their real approximate dime
 | Low-poly City - Street lamp | Street lighting | GLB, CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-street-lamp-f1b98623 |
 | Studio apartment 30 m2, furnished | Player home interior: kitchen, bathroom, bed, sofa and dining area | GLB, listed 807 KB, CC0 | https://www.innerscene.com/tools/library/3d-parts/studio-apartment-30-m2-furnished-f79ca82c |
 | Bus shelter | Covered public-transport stop with seating and timetable | GLB, listed 2.1 MB, CC0 | https://www.innerscene.com/tools/library/3d-parts/bus-shelter-90077332 |
+
+| Brick Wall 006 | Classic façades around Round Square and local shopfront | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/brick_wall_006 |
+| Concrete | Residential and office building façades | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/concrete |
+| Clay Roof Tiles 02 | Sloped roofs of the historic buildings | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/clay_roof_tiles_02 |
