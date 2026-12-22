@@ -312,6 +312,7 @@ function loadLocalCityProps(file,placements,targetSize){
         model.position.set(p.x,p.y-placedBounds.min.y,p.z);
         model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
         model.userData.cityAsset=file;scene.add(model);
+        if(file==='studio-apartment-30-m2-furnished'&&typeof home!=='undefined')home.visible=false;
       }
     },undefined,error=>console.warn('City prop fallback:',file,error));
   }).catch(error=>console.warn('City prop loader unavailable:',file,error));
@@ -337,6 +338,28 @@ loadLocalCityProps('low-poly-city-office-building-low',[
 loadLocalCityProps('low-poly-character-casual-female-walking-static',[
   {x:-20,y:0,z:18,r:-Math.PI/2}
 ],1.8);
+loadLocalCityProps('low-poly-city-bus-stop',[
+  {x:23,y:0,z:9,r:Math.PI/2},{x:-34,y:0,z:-10,r:-Math.PI/2}
+],4.8);
+loadLocalCityProps('low-poly-city-traffic-light',[
+  {x:9,y:0,z:3,r:0},{x:-9,y:0,z:-3,r:Math.PI}
+],3.5);
+loadLocalCityProps('low-poly-city-tree',[
+  {x:-5,y:0,z:-7,r:0},{x:5,y:0,z:-7,r:.4},{x:-5,y:0,z:7,r:.2},{x:5,y:0,z:7,r:0},
+  {x:-35,y:0,z:30,r:0},{x:-44,y:0,z:30,r:.3},{x:55,y:0,z:20,r:.2},{x:62,y:0,z:19,r:0},
+  {x:-55,y:0,z:-18,r:.4},{x:-64,y:0,z:-18,r:0},{x:60,y:0,z:-48,r:0},{x:68,y:0,z:-48,r:.3}
+],3.6);
+loadLocalCityProps('low-poly-city-street-lamp',[
+  {x:-18,y:0,z:4.7,r:0},{x:18,y:0,z:4.7,r:Math.PI},
+  {x:4,y:0,z:-18,r:Math.PI/2},{x:-4,y:0,z:18,r:-Math.PI/2},
+  {x:42,y:0,z:5,r:Math.PI/2},{x:52,y:0,z:-12,r:Math.PI/2}
+],4.3);
+loadLocalCityProps('bus-shelter',[
+  {x:23,y:0,z:9,r:Math.PI/2}
+],4.8);
+loadLocalCityProps('studio-apartment-30-m2-furnished',[
+  {x:26,y:0,z:37,r:0}
+],12);
 loadPoltavaPbr('asphalt','asphalt_03');
 loadPoltavaPbr('cobblestone','cobblestone_01');
 
