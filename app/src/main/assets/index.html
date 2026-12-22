@@ -9,7 +9,7 @@
 <div class="top"><div class="panel"><div class="brand">URBAN LIFE <span style="color:#8cf0bb">3D</span></div><div id="clock" style="font-size:18px;font-weight:900">08:00</div><div id="weather" style="font-size:10px;color:#a8bacb">ПОЛТАВА · ЯСНО</div></div><div class="panel stats"><div class="stat">Енергія<div class="bar"><i id="energy"></i></div></div><div class="stat">Голод<div class="bar"><i id="hunger"></i></div></div><div class="stat">Настрій<div class="bar"><i id="mood"></i></div></div></div><div class="panel"><div style="font-size:10px;color:#9db4c8">БАЛАНС</div><div class="money" id="cash">₴ 2 500</div></div></div>
 <div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><button class="sound-toggle" id="soundToggle" type="button">🔇 Звук</button><div class="minimap-wrap"><div class="minimap-title">ПОЛТАВА · МАПА</div><canvas id="miniMap" width="220" height="220"></canvas></div><div class="center"></div>
 <div class="hint">Джойстик — рух · свайп — огляд 360° · два пальці — масштаб · кнопка — стрибок</div>
-<div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button><button class="act jump" id="jump">⬆ Стрибок</button></div></div>
+<div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button><button class="act jump" id="jump">⬆ Стрибок</button><button class="act" id="sprint" aria-pressed="false">🏃 Біг: ВИМК</button></div></div>
 <div class="toast" id="toast"></div></div>
 <script type="module">
 import * as THREE from './three.module.js';
@@ -620,9 +620,21 @@ for(const side of [-1,1]){
   const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,4,8),pantsMat);shin.position.y=-.59;leg.add(shin);
   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.38),shoeMat);shoe.position.set(0,-.84,-.075);shoe.castShadow=true;leg.add(shoe);
 }
+// Clothing details: jacket collar, zipper, seams, cuffs and realistic footwear.
+const jacketTrim=mat(0x1d405f),zipperMat=mat(0xc6cbd0,.42),denimSeam=mat(0x52677b),soleMat=mat(0x111820);
+const collarLeft=new THREE.Mesh(new THREE.BoxGeometry(.16,.2,.12),jacketTrim);collarLeft.position.set(-.115,1.61,-.285);collarLeft.rotation.z=-.22;player.add(collarLeft);
+const collarRight=collarLeft.clone();collarRight.position.x=.115;collarRight.rotation.z=.22;player.add(collarRight);
+const zip=new THREE.Mesh(new THREE.BoxGeometry(.018,.55,.018),zipperMat);zip.position.set(0,1.27,-.316);player.add(zip);
+for(const side of [-1,1]){
+  const pocket=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.025),jacketTrim);pocket.position.set(side*.19,1.12,-.29);player.add(pocket);
+  const jeanSeam=new THREE.Mesh(new THREE.BoxGeometry(.012,.55,.012),denimSeam);jeanSeam.position.set(side*.16,.49,-.155);player.add(jeanSeam);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.225,.045,.39),soleMat);sole.position.set(side*.16,-.065,-.075);player.add(sole);
+}
+const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.075,.32),mat(0x3a3028));belt.position.y=.78;player.add(belt);
+const buckle=new THREE.Mesh(new THREE.BoxGeometry(.09,.065,.025),zipperMat);buckle.position.set(0,.78,-.17);player.add(buckle);
 const backpack=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.18),mat(0x6a5943));backpack.position.set(0,1.22,.28);backpack.castShadow=true;player.add(backpack);
 scene.add(player);player.position.set(26,poltavaGroundHeight(26),37);
-let yaw=0,pitch=.48,cameraDistance=10,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
+let yaw=0,pitch=.48,cameraDistance=10,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},sprintMode=false,cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
 const key={};addEventListener('keydown',e=>key[e.key.toLowerCase()]=true);addEventListener('keyup',e=>key[e.key.toLowerCase()]=false);
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;
 function joyMove(e){const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,44/(len||1));move.x=dx*k/44;move.y=dy*k/44;stick.style.transform='translate('+move.x*34+'px,'+move.y*34+'px)'}
@@ -666,10 +678,18 @@ document.addEventListener('pointerup',endCameraPointer,true);
 document.addEventListener('pointercancel',endCameraPointer,true);
 renderer.domElement.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.018,3.8,28);e.preventDefault();},{passive:false});
 function notify(s){const el=document.querySelector('#toast');el.textContent=s;el.style.display='block';clearTimeout(notify.t);notify.t=setTimeout(()=>el.style.display='none',2300)}
-function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';const totalMinutes=Math.floor(minutes)%1440;document.querySelector('#clock').textContent=String(Math.floor(totalMinutes/60)).padStart(2,'0')+':'+String(totalMinutes%60).padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй у Полтаві, стеж за голодом та відпочивай удома':'Маршрут: дістанься Круглої площі'}
+function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';const totalMinutes=((Math.floor(Number(minutes)||0)%1440)+1440)%1440;const hour=Math.floor(totalMinutes/60),minute=totalMinutes%60;document.querySelector('#clock').textContent=hour.toString().padStart(2,'0')+':'+minute.toString().padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй у Полтаві, стеж за голодом та відпочивай удома':'Маршрут: дістанься Круглої площі'}
 function save(showMessage=true){localStorage.setItem('urban-life-save-v2',JSON.stringify({version:2,x:player.position.x,z:player.position.z,cash,energy,hunger,mood,minutes,job}));if(showMessage)notify('Прогрес збережено на цьому пристрої')}
 function load(){try{const s=JSON.parse(localStorage.getItem('urban-life-save-v2')||localStorage.getItem('urban-life-save'));if(s){player.position.set(Number.isFinite(s.x)?s.x:0,0,Number.isFinite(s.z)?s.z:12);cash=Number.isFinite(s.cash)?s.cash:cash;energy=Number.isFinite(s.energy)?THREE.MathUtils.clamp(s.energy,0,100):energy;hunger=Number.isFinite(s.hunger)?THREE.MathUtils.clamp(s.hunger,0,100):hunger;mood=Number.isFinite(s.mood)?THREE.MathUtils.clamp(s.mood,0,100):mood;minutes=Number.isFinite(s.minutes)?s.minutes:minutes;job=!!s.job}}catch{}}
-load();document.querySelector('#save').onclick=()=>save(true);
+load();
+document.querySelector('#sprint').onclick=()=>{
+  sprintMode=!sprintMode;
+  const button=document.querySelector('#sprint');
+  button.textContent=sprintMode?'🏃 Біг: УВІМК':'🏃 Біг: ВИМК';
+  button.setAttribute('aria-pressed',String(sprintMode));
+  button.style.background=sprintMode?'#315f48':'';
+};
+document.querySelector('#save').onclick=()=>save(true);
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){velocity.y=7.1;grounded=false;energy=Math.max(0,energy-.7)}});
 document.querySelector('#rest').onclick=()=>{if(player.position.distanceTo(home.position)>11){notify('Підійди до будинку, щоб відпочити.');return}energy=Math.min(100,energy+48);mood=Math.min(100,mood+12);minutes+=360;hunger=Math.max(0,hunger-10);notify('Ти відпочив. Енергію відновлено.');updateHud();save(false)};
 document.querySelector('#work').onclick=()=>{if(player.position.distanceTo(office.position)>10){notify('Для роботи підійди до синього офісу.');return}if(!job){job=true;cash+=300;minutes+=30;energy=Math.max(0,energy-5);notify('Тебе взяли на роботу! Стартовий бонус ₴300.')}else if(energy<15){notify('Замало енергії. Відпочинь або поїж.')}else{cash+=850;energy=Math.max(0,energy-18);hunger=Math.max(0,hunger-12);minutes+=120;notify('Зміна завершена: +₴850')}updateHud()};document.querySelector('#eat').onclick=()=>{if(cash<120){notify('Не вистачає грошей на їжу.')}else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекусив. Голод зменшився.')}};
@@ -731,7 +751,7 @@ let last=performance.now();function animate(now){requestAnimationFrame(animate);
 const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky,len=Math.hypot(ix,iy);
 const forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw),rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);
 let inputX=0,inputZ=0;if(len>.05){inputX=(forwardX*(-iy)+rightX*ix)/Math.max(1,len);inputZ=(forwardZ*(-iy)+rightZ*ix)/Math.max(1,len);}
-const sprinting=!!(key.shift||key.shiftleft||key.shiftright);
+const sprinting=sprintMode||!!(key.shift||key.shiftleft||key.shiftright);
 const maxSpeed=(energy<10?2.0:sprinting?7.2:4.6),accel=len>.05? (sprinting?14:10):7.5;
 const desiredX=inputX*maxSpeed,desiredZ=inputZ*maxSpeed;
 velocity.x+=(desiredX-velocity.x)*Math.min(1,accel*dt);
@@ -764,10 +784,19 @@ if(player.position.y<=groundY){player.position.y=groundY;velocity.y=0;grounded=t
 const horizontalSpeed=Math.hypot(velocity.x,velocity.z);
 if(horizontalSpeed>.22){walkPhase+=dt*Math.min(13,horizontalSpeed*2.5);const swing=Math.sin(walkPhase)*Math.min(.65,horizontalSpeed*.14);legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.72;armPivots[1].rotation.x=swing*.72;}else{for(const limb of [...legPivots,...armPivots])limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);}
 const cameraTarget=new THREE.Vector3(player.position.x+Math.sin(yaw)*cameraDistance*Math.cos(pitch),player.position.y+1.35+cameraDistance*Math.sin(pitch),player.position.z+Math.cos(yaw)*cameraDistance*Math.cos(pitch));
-const cameraRay=new THREE.Raycaster(player.position.clone().add(new THREE.Vector3(0,1.35,0)),new THREE.Vector3().subVectors(cameraTarget,player.position.clone().add(new THREE.Vector3(0,1.35,0))).normalize(),.25,cameraDistance);
-const cameraHits=cameraRay.intersectObjects(scene.children,true).filter(hit=>hit.object!==ground&&!player.children.includes(hit.object));
-let safeCameraTarget=cameraTarget;
-if(cameraHits.length)safeCameraTarget=player.position.clone().add(new THREE.Vector3(0,1.35,0)).addScaledVector(cameraRay.ray.direction,Math.max(2.8,cameraHits[0].distance-.45));
+const cameraOrigin=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);
+const cameraDirection=new THREE.Vector3().subVectors(cameraTarget,cameraOrigin);
+const desiredDistance=cameraDirection.length();cameraDirection.normalize();
+let safeDistance=desiredDistance;
+for(const obstacle of worldColliders){
+  const ox=cameraOrigin.x-obstacle.x,oz=cameraOrigin.z-obstacle.z;
+  const projection=-(ox*cameraDirection.x+oz*cameraDirection.z);
+  if(projection<=.25||projection>=safeDistance)continue;
+  const closestX=ox+cameraDirection.x*projection,closestZ=oz+cameraDirection.z*projection;
+  const radius=obstacle.r+.42;
+  if(closestX*closestX+closestZ*closestZ<radius*radius)safeDistance=Math.max(2.8,projection-.5);
+}
+const safeCameraTarget=cameraOrigin.clone().addScaledVector(cameraDirection,safeDistance);
 camera.position.lerp(safeCameraTarget,1-Math.pow(.001,dt));
 camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);updateAudioMix();drawMiniMap();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
