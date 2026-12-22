@@ -160,10 +160,23 @@ function loadPoltavaPbr(setName,slug){
     },undefined,()=>console.warn('Texture unavailable:',prefix+file));
   }
 }
+const pbrTextureVariantCache=new Map();
 function pbrClone(source,repeatX,repeatY){
   if(!source)return null;
   const t=source.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(Math.max(1,repeatX),Math.max(1,repeatY));return t;
+}
+function getPbrTextureVariant(type,repeatX,repeatY){
+  const key=type+':'+repeatX.toFixed(2)+':'+repeatY.toFixed(2);
+  if(pbrTextureVariantCache.has(key))return pbrTextureVariantCache.get(key);
+  const source=pbrSets[type];
+  const variant={
+    map:pbrClone(source.diffuse,repeatX,repeatY),
+    normalMap:pbrClone(source.normal,repeatX,repeatY),
+    roughnessMap:pbrClone(source.roughness,repeatX,repeatY)
+  };
+  pbrTextureVariantCache.set(key,variant);
+  return variant;
 }
 function applyPoltavaPbr(){
   scene.traverse(mesh=>{
@@ -171,9 +184,8 @@ function applyPoltavaPbr(){
     const set=pbrSets[type];if(!set.diffuse)return;
     const size=mesh.userData.pbrRepeat||[1,1],old=mesh.material;
     const material=old.clone();
-    material.map=pbrClone(set.diffuse,size[0],size[1]);
-    material.normalMap=pbrClone(set.normal,size[0],size[1]);
-    material.roughnessMap=pbrClone(set.roughness,size[0],size[1]);
+    const maps=getPbrTextureVariant(type,size[0],size[1]);
+    material.map=maps.map;material.normalMap=maps.normalMap;material.roughnessMap=maps.roughnessMap;
     material.roughness=.96;material.metalness=0;material.needsUpdate=true;
     mesh.material=material;mesh.userData.pbrApplied=true;
   });
@@ -345,8 +357,8 @@ hillWalk.position.set(40,7.05,-31);scene.add(hillWalk);
 const rotunda=new THREE.Group();rotunda.position.set(44,7.15,-30);scene.add(rotunda);
 const rotundaBase=new THREE.Mesh(new THREE.BoxGeometry(11,.35,7),mat(0xe7e2d5));rotundaBase.position.y=.25;rotunda.add(rotundaBase);
 const rotundaPoints=[];
-for(let i=0;i<8;i++){
-  const a=-2.05+i*(4.1/7),x=Math.sin(a)*4.8,z=Math.cos(a)*4.8;
+for(let i=0;i<6;i++){
+  const a=-2.15+i*(4.3/5),x=Math.sin(a)*4.8,z=Math.cos(a)*4.8;
   rotundaPoints.push(new THREE.Vector3(x,9,z));
   const column=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,8.4,12),mat(0xf0eee4));
   column.position.set(x,4.55,z);column.castShadow=true;rotunda.add(column);
