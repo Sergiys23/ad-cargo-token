@@ -126,11 +126,11 @@ echo "CC0 vehicle models and local GLTF loader: OK"
 echo "Downloading CC0 Poltava ambience and Kenney footsteps..."
 mkdir -p app/src/main/assets/audio
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
-  "https://audio.sfxjar.com/audio/0608.mp3" --output app/src/main/assets/audio/street-and-roads.mp3
+  "https://bigsoundbank.com/UPLOAD/mp3/608.mp3" --output app/src/main/assets/audio/street-and-roads.mp3
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
-  "https://audio.sfxjar.com/audio/2457.mp3" --output app/src/main/assets/audio/city-garden.mp3
+  "https://bigsoundbank.com/UPLOAD/mp3/2457.mp3" --output app/src/main/assets/audio/city-garden.mp3
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
-  "https://audio.sfxjar.com/audio/2762.mp3" --output app/src/main/assets/audio/city-centre.mp3
+  "https://bigsoundbank.com/UPLOAD/mp3/2762.mp3" --output app/src/main/assets/audio/city-centre.mp3
 test -s app/src/main/assets/audio/street-and-roads.mp3
 test -s app/src/main/assets/audio/city-garden.mp3
 test -s app/src/main/assets/audio/city-centre.mp3
