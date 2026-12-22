@@ -1,11 +1,19 @@
 {
   "name": "Urban Life 3D",
-  "short_name": "Urban Life",
-  "description": "Мобільний 3D-симулятор сучасного життя",
+  "short_name": "Полтава 3D",
+  "description": "URBAN LIFE 3D — симулятор життя у відтвореній Полтаві",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#101923",
   "theme_color": "#101923",
   "orientation": "landscape",
-  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "version": "0.4.0"
 }
