@@ -149,8 +149,10 @@ ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveSh
 // Korpusnyi Garden: circular green space, cross-axes, formal beds and the central monument.
 const park=new THREE.Mesh(new THREE.CylinderGeometry(12.9,12.9,.18,96),mat(0x527a4d));
 park.position.set(0,.12,0);park.receiveShadow=true;scene.add(park);
-for(const angle of [Math.PI/4,-Math.PI/4]){
-  const path=box(0,.25,0,1.65,.05,22,0xc7c0a5);path.rotation.y=angle;tagPbr(path,'cobblestone',1.5,3);
+for(let i=0;i<8;i++){
+  const angle=i*Math.PI/4;
+  const path=box(Math.sin(angle)*7.1,.25,Math.cos(angle)*7.1,1.35,.06,10.9,0xc7c0a5);
+  path.rotation.y=angle;tagPbr(path,'cobblestone',1.2,4.5);path.receiveShadow=true;
 }
 for(let i=0;i<24;i++){
   const a=i*Math.PI*2/24,x=Math.sin(a)*9.7,z=Math.cos(a)*9.7;
@@ -161,15 +163,39 @@ for(let i=0;i<8;i++){
   const bed=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.28,12),mat(i%2?0x9b9d60:0x7e9d5c));
   bed.position.set(x,.34,z);scene.add(bed);
 }
-const monumentBase=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.5,.55,12),mat(0xb8ad91));monumentBase.position.y=.48;scene.add(monumentBase);
-const monument=new THREE.Mesh(new THREE.CylinderGeometry(.72,1,5.8,10),mat(0xd0c6ad));monument.position.y=3.55;monument.castShadow=true;scene.add(monument);
-const monumentTop=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),mat(0xb69c6c));monumentTop.position.y=6.7;scene.add(monumentTop);
+// Monument of Glory (1811): stepped granite pedestal, cast-iron column and gilded eagle.
+const monumentBase=new THREE.Mesh(new THREE.CylinderGeometry(2.25,2.55,.72,12),mat(0x777a78));
+monumentBase.position.y=.48;monumentBase.castShadow=true;scene.add(monumentBase);
+const pedestal=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.15,3.4),mat(0x8f928d));
+pedestal.position.y=1.35;pedestal.castShadow=true;scene.add(pedestal);
+const pedestalCap=new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.55,.35,12),mat(0xaaa99a));
+pedestalCap.position.y=2.08;scene.add(pedestalCap);
+const monument=new THREE.Mesh(new THREE.CylinderGeometry(.68,.95,4.7,12),mat(0x3e4545));
+monument.position.y=4.55;monument.castShadow=true;scene.add(monument);
+const columnCapital=new THREE.Mesh(new THREE.CylinderGeometry(1.05,.78,.48,12),mat(0x4b5150));
+columnCapital.position.y=6.98;scene.add(columnCapital);
+const eagleMat=mat(0xb58b3e,.32);
+const eagleBody=new THREE.Mesh(new THREE.SphereGeometry(.56,12,10),eagleMat);
+eagleBody.scale.set(1.25,.7,.72);eagleBody.position.set(0,7.55,0);scene.add(eagleBody);
+const eagleHead=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),eagleMat);
+eagleHead.position.set(.48,7.86,0);scene.add(eagleHead);
+const eagleBeak=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,6),eagleMat);
+eagleBeak.rotation.z=-Math.PI/2;eagleBeak.position.set(.78,7.78,0);scene.add(eagleBeak);
+for(const side of [-1,1]){
+  const wing=new THREE.Mesh(new THREE.SphereGeometry(.78,10,8),eagleMat);
+  wing.scale.set(1.55,.34,.55);wing.position.set(side*1.02,7.55,0);
+  wing.rotation.z=side*.12;scene.add(wing);
+  const feather=new THREE.Mesh(new THREE.ConeGeometry(.38,1.2,6),eagleMat);
+  feather.rotation.z=side*(Math.PI/2-.28);feather.position.set(side*2.05,7.48,0);scene.add(feather);
+}
+
 for(let i=0;i<8;i++){
   const a=i*Math.PI/4;
   classicBuilding(Math.sin(a)*25,Math.cos(a)*25,a,10.5,11+(i%3)*2,7.5,[0xb9b5a8,0xc7c0ad,0xa9b5b0,0xd0c7b4][i%4]);
 }
 cityLabel('КРУГЛА ПЛОЩА',0,14,0,1.1);
 cityLabel('КОРПУСНИЙ САД',0,4,5.4,.65);
+cityLabel('МОНУМЕНТ СЛАВИ',0,9,1.8,.58);
 
 // Sobornosti Street connects the provincial Round Square with the historic fortress on Ivanova Hora.
 roadSegment(0,-17,0,-34,8,0x343a40);
