@@ -452,6 +452,54 @@ loadLocalCityProps('bus-shelter',[
 loadLocalCityProps('studio-apartment-30-m2-furnished',[
   {x:26,y:0,z:37,r:0}
 ],12);
+
+// Curated CC0 neighborhood set: schools, civic buildings, storefronts and housing types.
+loadLocalCityProps('poltava/comercial/feira_livre',[{x:-66,y:0,z:-10,r:Math.PI/2}],12);
+loadLocalCityProps('poltava/comercial/hotel',[{x:66,y:0,z:-18,r:Math.PI/2}],11);
+loadLocalCityProps('poltava/comercial/loja_esquina',[{x:-40,y:0,z:12,r:0}],9);
+loadLocalCityProps('poltava/comercial/mercado',[{x:56,y:0,z:11,r:Math.PI}],10);
+loadLocalCityProps('poltava/comercial/posto_combustivel',[{x:72,y:0,z:0,r:Math.PI/2}],13);
+loadLocalCityProps('poltava/comercial/restaurante',[{x:-50,y:0,z:12,r:Math.PI/2}],10);
+loadLocalCityProps('poltava/publicos/escola',[{x:-72,y:0,z:52,r:0}],13);
+loadLocalCityProps('poltava/publicos/hospital',[{x:-72,y:0,z:-52,r:Math.PI/2}],13);
+loadLocalCityProps('poltava/publicos/igreja_matriz',[{x:52,y:0,z:-50,r:Math.PI/2}],11);
+loadLocalCityProps('poltava/publicos/museu',[{x:22,y:0,z:-58,r:0}],11);
+loadLocalCityProps('poltava/publicos/prefeitura',[{x:-24,y:0,z:48,r:Math.PI/2}],12);
+loadLocalCityProps('poltava/publicos/biblioteca',[{x:4,y:0,z:-62,r:0}],10);
+loadLocalCityProps('poltava/residencial/casa_media',[{x:68,y:0,z:30,r:0}],9);
+loadLocalCityProps('poltava/residencial/casa_sobrado',[{x:69,y:0,z:-40,r:Math.PI/2}],9);
+loadLocalCityProps('poltava/residencial/casas_geminadas',[{x:-70,y:0,z:58,r:0}],11);
+loadLocalCityProps('poltava/residencial/conjunto_habitacional',[{x:-64,y:0,z:-61,r:Math.PI/2}],14);
+loadLocalCityProps('poltava/residencial/predio_alto',[{x:-67,y:0,z:-20,r:0}],15);
+loadLocalCityProps('poltava/residencial/predio_apartamentos_regular',[{x:-56,y:0,z:32,r:Math.PI/2}],13);
+
+// Public furniture and road details along Sobornosti and the park edge.
+loadLocalCityProps('poltava/mobiliario/banco_praca',[
+  {x:-5,y:0,z:-8,r:Math.PI/4},{x:5,y:0,z:-8,r:-Math.PI/4},
+  {x:-5,y:0,z:8,r:-Math.PI/4},{x:5,y:0,z:8,r:Math.PI/4}
+],2.2);
+loadLocalCityProps('poltava/mobiliario/lixeira',[{x:10,y:0,z:-5,r:0},{x:-10,y:0,z:5,r:Math.PI}],.95);
+loadLocalCityProps('poltava/mobiliario/lixeira_seletiva',[{x:24,y:0,z:10,r:Math.PI/2},{x:-33,y:0,z:-12,r:0}],1.2);
+loadLocalCityProps('poltava/mobiliario/ponto_onibus',[{x:25,y:0,z:9,r:Math.PI/2},{x:-34,y:0,z:-10,r:-Math.PI/2}],3.8);
+loadLocalCityProps('poltava/mobiliario/placa_pare',[{x:12,y:0,z:7,r:Math.PI},{x:-12,y:0,z:-7,r:0}],2.8);
+loadLocalCityProps('poltava/mobiliario/poste_luz',[{x:-18,y:0,z:5,r:0},{x:18,y:0,z:-5,r:Math.PI}],4);
+loadLocalCityProps('poltava/mobiliario/semaforo',[{x:11,y:0,z:4,r:Math.PI},{x:-11,y:0,z:-4,r:0}],3.8);
+loadLocalCityProps('poltava/mobiliario/semaforo_pedestre',[{x:8,y:0,z:7,r:Math.PI},{x:-8,y:0,z:-7,r:0}],2.4);
+loadLocalCityProps('poltava/ruas/asfalto_faixa_pedestre',[
+  {x:0,y:.12,z:19,r:0},{x:19,y:.12,z:0,r:Math.PI/2},
+  {x:0,y:.12,z:-19,r:0},{x:-19,y:.12,z:0,r:Math.PI/2}
+],7);
+loadLocalCityProps('poltava/ruas/ciclovia',[{x:72,y:-8.8,z:0,r:Math.PI/2}],10);
+loadLocalCityProps('poltava/ruas/ponte',[{x:88,y:-9,z:0,r:0}],14);
+loadLocalCityProps('poltava/ruas/avenida_canteiro',[{x:0,y:.12,z:36,r:Math.PI/2}],15);
+loadLocalCityProps('poltava/parques/parque_linear',[{x:76,y:-8.8,z:-33,r:0}],13);
+loadLocalCityProps('poltava/parques/ecoparque',[{x:73,y:-8.8,z:34,r:0}],16);
+
+// Parked services and public transport enrich the outer blocks without replacing moving traffic.
+loadLocalCityProps('poltava/veiculos/ambulancia',[{x:-64,y:0,z:-47,r:Math.PI/2}],4.2);
+loadLocalCityProps('poltava/veiculos/caminhao_lixo',[{x:58,y:0,z:21,r:0}],5.4);
+loadLocalCityProps('poltava/veiculos/taxi',[{x:-28,y:0,z:18,r:Math.PI/2}],3.4);
+loadLocalCityProps('poltava/veiculos/onibus',[{x:34,y:0,z:16,r:Math.PI/2}],5.4);
 loadPoltavaPbr('asphalt','asphalt_03');
 loadPoltavaPbr('cobblestone','cobblestone_01');
 loadPoltavaPbr('brick','brick_wall_006');
