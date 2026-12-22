@@ -49,6 +49,24 @@ curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-t
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
   "https://www.innerscene.com/api/library/low-poly-character-casual-female-walking-static-befaef7b/download" \
   --output app/src/main/assets/models/low-poly-character-casual-female-walking-static.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-bus-stop-9362e786/download" \
+  --output app/src/main/assets/models/low-poly-city-bus-stop.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-traffic-light-94ebd054/download" \
+  --output app/src/main/assets/models/low-poly-city-traffic-light.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-tree-80877d8e/download" \
+  --output app/src/main/assets/models/low-poly-city-tree.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-street-lamp-f1b98623/download" \
+  --output app/src/main/assets/models/low-poly-city-street-lamp.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/studio-apartment-30-m2-furnished-f79ca82c/download" \
+  --output app/src/main/assets/models/studio-apartment-30-m2-furnished.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/bus-shelter-90077332/download" \
+  --output app/src/main/assets/models/bus-shelter.glb
 test -s app/src/main/assets/models/low-poly-city-car.glb
 test -s app/src/main/assets/models/low-poly-city-bus.glb
 python3 - <<'PY'
@@ -62,6 +80,12 @@ for filename in (
     "low-poly-city-apartment-building-low.glb",
     "low-poly-city-office-building-low.glb",
     "low-poly-character-casual-female-walking-static.glb",
+    "low-poly-city-bus-stop.glb",
+    "low-poly-city-traffic-light.glb",
+    "low-poly-city-tree.glb",
+    "low-poly-city-street-lamp.glb",
+    "studio-apartment-30-m2-furnished.glb",
+    "bus-shelter.glb",
 ):
     path = Path("app/src/main/assets/models") / filename
     with path.open("rb") as stream:
