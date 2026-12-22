@@ -69,6 +69,12 @@ for required_asset in (
     "bus-shelter",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
+    "footstep_concrete_000.ogg",
+    "footstep_grass_000.ogg",
+    "footstep_carpet_000.ogg",
+    "street-and-roads.mp3",
+    "city-garden.mp3",
+    "city-centre.mp3",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
