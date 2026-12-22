@@ -48,6 +48,9 @@ asset_script_text = asset_script.read_text(encoding="utf-8")
 if "footstep_'+surface+'_'+index+'.ogg'" not in html:
     print("Android scene is missing dynamic surface-footstep playback")
     sys.exit(1)
+if "startProceduralAmbience" not in html or "AudioContext" not in html:
+    print("Offline procedural ambience is missing")
+    sys.exit(1)
 
 for required_asset in (
     "asphalt_03",
@@ -74,9 +77,6 @@ for required_asset in (
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
     "footstep_",
-    "street-and-roads.mp3",
-    "city-garden.mp3",
-    "city-centre.mp3",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
