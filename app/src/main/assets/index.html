@@ -247,12 +247,20 @@ function makeCar(x,z,color,speed){
   for(const zSide of [-.43,.43]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.08,.18,.22),lampMat);lamp.position.set(1.42,.78,zSide);car.add(lamp)}
   car.position.set(x,0,z);scene.add(car);const item={group:car,speed};traffic.push(item);return item;
 }
-function loadLocalVehicleModel(file,item,scale){
+function loadLocalVehicleModel(file,item,targetLength){
   if(!isAndroidAssetHost)return;
   import('./GLTFLoader.js').then(({GLTFLoader})=>{
     const loader=new GLTFLoader();
     loader.load('./models/'+file+'.glb',gltf=>{
-      const model=gltf.scene;model.scale.setScalar(scale);model.rotation.y=Math.PI/2;
+      const model=gltf.scene;model.updateMatrixWorld(true);
+      let bounds=new THREE.Box3().setFromObject(model);
+      const size=bounds.getSize(new THREE.Vector3());
+      const scale=targetLength/Math.max(size.x,size.z,.01);
+      model.scale.setScalar(scale);
+      model.rotation.y=size.z>size.x?Math.PI/2:0;
+      model.updateMatrixWorld(true);
+      bounds=new THREE.Box3().setFromObject(model);
+      model.position.y-=bounds.min.y;
       model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
       item.group.clear();item.group.add(model);
     },undefined,error=>console.warn('Vehicle model fallback:',file,error));
@@ -261,9 +269,9 @@ function loadLocalVehicleModel(file,item,scale){
 const trafficCarA=makeCar(-35,-1.5,0x477da5,3.1);
 const trafficCarB=makeCar(3,1.5,0xc6c9ce,4.2);
 const trafficBus=makeCar(39,-1.5,0xb66d53,2.6);
-loadLocalVehicleModel('low-poly-city-car',trafficCarA,.62);
-loadLocalVehicleModel('low-poly-city-car',trafficCarB,.62);
-loadLocalVehicleModel('low-poly-city-bus',trafficBus,.48);
+loadLocalVehicleModel('low-poly-city-car',trafficCarA,3.1);
+loadLocalVehicleModel('low-poly-city-car',trafficCarB,3.1);
+loadLocalVehicleModel('low-poly-city-bus',trafficBus,5.4);
 loadPoltavaPbr('asphalt','asphalt_03');
 loadPoltavaPbr('cobblestone','cobblestone_01');
 
