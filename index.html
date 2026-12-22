@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101923"><meta name="description" content="Urban Life 3D — мобільний симулятор сучасного життя."><link rel="manifest" href="./manifest.webmanifest"><title>Urban Life 3D</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#f4f7fb;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#101923c9;border:1px solid #ffffff22;border-radius:15px;padding:10px 12px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004}.brand{font-size:12px;letter-spacing:2px;color:#9db4c8;font-weight:800}.money{font-size:20px;font-weight:900;color:#8cf0bb}.stats{width:min(45vw,190px);display:grid;gap:6px}.stat{display:grid;grid-template-columns:55px 1fr;gap:6px;align-items:center;font-size:10px;color:#cbd5df}.bar{height:6px;background:#ffffff22;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#73d8aa;width:80%;border-radius:9px}.mission{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;font-size:12px}.bottom{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.joystick{width:116px;height:116px;border-radius:50%;background:#16253699;border:1px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce8f3cc;left:33px;top:33px;box-shadow:0 4px 12px #0007}.actions{display:grid;grid-template-columns:repeat(2, minmax(76px,1fr));gap:8px;pointer-events:auto}.act{border:1px solid #ffffff33;background:#172737e8;color:white;border-radius:13px;padding:12px 10px;font-weight:800;font-size:12px;min-height:48px;touch-action:manipulation}.act:active{background:#31536b}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);font-size:10px;color:#d5e1ebaa;white-space:nowrap}.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101923ed;border:1px solid #ffffff33;border-radius:16px;padding:18px 22px;text-align:center;display:none;max-width:85vw}.center{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff9;box-shadow:0 0 0 3px #0004}
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#f4f7fb;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#101923c9;border:1px solid #ffffff22;border-radius:15px;padding:10px 12px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004}.brand{font-size:12px;letter-spacing:2px;color:#9db4c8;font-weight:800}.money{font-size:20px;font-weight:900;color:#8cf0bb}.stats{width:min(45vw,190px);display:grid;gap:6px}.stat{display:grid;grid-template-columns:55px 1fr;gap:6px;align-items:center;font-size:10px;color:#cbd5df}.bar{height:6px;background:#ffffff22;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#73d8aa;width:80%;border-radius:9px}.mission{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;text-align:center;font-size:12px}.bottom{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.joystick{width:116px;height:116px;border-radius:50%;background:#16253699;border:1px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce8f3cc;left:33px;top:33px;box-shadow:0 4px 12px #0007}.actions{display:grid;grid-template-columns:repeat(2, minmax(76px,1fr));gap:8px;pointer-events:auto}.act{border:1px solid #ffffff33;background:#172737e8;color:white;border-radius:13px;padding:12px 10px;font-weight:800;font-size:12px;min-height:48px;touch-action:manipulation}.act:active{background:#31536b}.sound-toggle{position:absolute;right:14px;top:112px;z-index:12;border:1px solid #ffffff44;background:#172737e8;color:white;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);font-size:10px;color:#d5e1ebaa;white-space:nowrap}.toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101923ed;border:1px solid #ffffff33;border-radius:16px;padding:18px 22px;text-align:center;display:none;max-width:85vw}.center{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff9;box-shadow:0 0 0 3px #0004}
 @media(min-width:800px){.bottom{max-width:850px;left:50%;right:auto;width:calc(100% - 40px);transform:translateX(-50%)}}
 </style></head><body><div id="game"></div><div id="hud">
 <div class="top"><div class="panel"><div class="brand">URBAN LIFE <span style="color:#8cf0bb">3D</span></div><div id="clock" style="font-size:18px;font-weight:900">08:00</div><div id="weather" style="font-size:10px;color:#a8bacb">ПОЛТАВА · ЯСНО</div></div><div class="panel stats"><div class="stat">Енергія<div class="bar"><i id="energy"></i></div></div><div class="stat">Голод<div class="bar"><i id="hunger"></i></div></div><div class="stat">Настрій<div class="bar"><i id="mood"></i></div></div></div><div class="panel"><div style="font-size:10px;color:#9db4c8">БАЛАНС</div><div class="money" id="cash">₴ 2 500</div></div></div>
-<div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><div class="center"></div>
+<div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><button class="sound-toggle" id="soundToggle" type="button">🔇 Звук</button><div class="center"></div>
 <div class="hint">Лівий джойстик · праворуч дії · рухай камерою свайпом</div>
 <div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button></div></div>
 <div class="toast" id="toast"></div></div>
@@ -35,6 +35,64 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
+const audioRoot=isAndroidAssetHost?'./audio/':'https://audio.sfxjar.com/audio/';
+const ambience={
+  traffic:new Audio(audioRoot+(isAndroidAssetHost?'street-and-roads.mp3':'0608.mp3')),
+  garden:new Audio(audioRoot+(isAndroidAssetHost?'city-garden.mp3':'2457.mp3')),
+  centre:new Audio(audioRoot+(isAndroidAssetHost?'city-centre.mp3':'2762.mp3'))
+};
+Object.values(ambience).forEach(track=>{track.loop=true;track.preload='none';track.volume=0});
+const footstepSets={concrete:[],grass:[],carpet:[]};
+if(isAndroidAssetHost){
+  for(const surface of Object.keys(footstepSets)){
+    for(let i=0;i<5;i++){
+      const index=String(i).padStart(3,'0');
+      const sound=new Audio('./audio/footstep_'+surface+'_'+index+'.ogg');
+      sound.preload='auto';sound.volume=.28;footstepSets[surface].push(sound);
+    }
+  }
+}
+let soundEnabled=false,footstepCooldown=0;
+const soundButton=document.querySelector('#soundToggle');
+function updateAudioMix(){
+  const parkDistance=Math.hypot(player.position.x,player.position.z);
+  const parkMix=THREE.MathUtils.clamp(1-parkDistance/34,0,1);
+  ambience.traffic.volume=soundEnabled?.16*(1-parkMix*.72):0;
+  ambience.garden.volume=soundEnabled?.17*parkMix:0;
+  ambience.centre.volume=soundEnabled?.055:0;
+}
+async function setSoundEnabled(enabled){
+  soundEnabled=enabled;
+  if(soundEnabled){
+    try{
+      await Promise.all(Object.values(ambience).map(track=>track.play()));
+      soundButton.textContent='🔊 Звук увімкнено';
+      updateAudioMix();
+    }catch(error){
+      soundEnabled=false;Object.values(ambience).forEach(track=>track.pause());
+      soundButton.textContent='🔇 Звук';
+      showToast('Не вдалося запустити аудіо. Перевір підключення або повтори натискання.');
+      console.warn('Audio playback was blocked:',error);
+    }
+  }else{
+    Object.values(ambience).forEach(track=>{track.pause();track.currentTime=0});
+    soundButton.textContent='🔇 Звук';
+  }
+}
+soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){Object.values(ambience).forEach(track=>track.pause());}
+  else if(soundEnabled){Object.values(ambience).forEach(track=>track.play().catch(()=>{}));}
+});
+function playFootstep(){
+  if(!soundEnabled||!isAndroidAssetHost)return;
+  const inPark=Math.hypot(player.position.x,player.position.z)<14;
+  const atHome=Math.hypot(player.position.x-26,player.position.z-37)<12;
+  const set=footstepSets[atHome?'carpet':inPark?'grass':'concrete'];
+  if(!set.length)return;
+  const sample=set[Math.floor(Math.random()*set.length)];
+  sample.currentTime=0;sample.play().catch(()=>{});
+}
 const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/';
 const localTextureRoot='./textures/';
 function loadPoltavaPbr(setName,slug){
@@ -382,8 +440,8 @@ load();document.querySelector('#save').onclick=()=>save(true);
 document.querySelector('#rest').onclick=()=>{if(player.position.distanceTo(home.position)>11){notify('Підійди до будинку, щоб відпочити.');return}energy=Math.min(100,energy+48);mood=Math.min(100,mood+12);minutes+=360;hunger=Math.max(0,hunger-10);notify('Ти відпочив. Енергію відновлено.');updateHud();save(false)};
 document.querySelector('#work').onclick=()=>{if(player.position.distanceTo(office.position)>10){notify('Для роботи підійди до синього офісу.');return}if(!job){job=true;cash+=300;minutes+=30;energy=Math.max(0,energy-5);notify('Тебе взяли на роботу! Стартовий бонус ₴300.')}else if(energy<15){notify('Замало енергії. Відпочинь або поїж.')}else{cash+=850;energy=Math.max(0,energy-18);hunger=Math.max(0,hunger-12);minutes+=120;notify('Зміна завершена: +₴850')}updateHud()};document.querySelector('#eat').onclick=()=>{if(cash<120){notify('Не вистачає грошей на їжу.')}else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекусив. Голод зменшився.')}};
 document.querySelector('#interact').onclick=()=>{const workDistance=player.position.distanceTo(office.position),shopDistance=player.position.distanceTo(shop.position),homeDistance=player.position.distanceTo(home.position);if(workDistance<10){if(!job){job=true;cash+=300;notify('Вітаємо! Ти працевлаштований. Стартовий бонус ₴300.')}else notify('Ти на роботі. Натисни «Робота», щоб відпрацювати зміну.')}else if(shopDistance<10){if(cash<120)notify('Не вистачає грошей на перекус.');else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекус придбано за ₴120.')}}else if(homeDistance<12){energy=Math.min(100,energy+15);mood=Math.min(100,mood+5);notify('Трохи перепочив удома.')}else notify('Підійди до синього офісу, магазину або свого будинку.');updateHud()};
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky;const len=Math.hypot(ix,iy);if(len>.05){const speed=energy<10?2.2:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-iy/Math.max(1,len)*speed*dt);player.position.addScaledVector(right,ix/Math.max(1,len)*speed*dt);player.rotation.y=Math.atan2(-ix,-iy)+yaw;energy=Math.max(0,energy-.45*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);
-const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,6.2,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky;const len=Math.hypot(ix,iy);if(len>.05){footstepCooldown-=dt;if(footstepCooldown<=0){playFootstep();footstepCooldown=.42}const speed=energy<10?2.2:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-iy/Math.max(1,len)*speed*dt);player.position.addScaledVector(right,ix/Math.max(1,len)*speed*dt);player.rotation.y=Math.atan2(-ix,-iy)+yaw;energy=Math.max(0,energy-.45*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);
+const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,6.2,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);updateAudioMix();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
