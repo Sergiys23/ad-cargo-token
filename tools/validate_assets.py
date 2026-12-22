@@ -24,6 +24,22 @@ except Exception as exc:
     sys.exit(1)
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
+android_html_path = ROOT / "app/src/main/assets/index.html"
+if not android_html_path.is_file():
+    print("Android game HTML asset is missing")
+    sys.exit(1)
+android_html = android_html_path.read_text(encoding="utf-8")
+if android_html != html:
+    print("Root and Android game HTML assets are out of sync")
+    sys.exit(1)
+
+for landmark in ("КРУГЛА ПЛОЩА", "КОРПУСНИЙ САД", "БІЛА АЛЬТАНКА", "ВОРСКЛИ"):
+    if landmark not in html:
+        print(f"Missing Poltava landmark: {landmark}")
+        sys.exit(1)
+if "import * as THREE from './three.module.js';" not in html:
+    print("Three.js must be loaded from the local Android asset bundle")
+    sys.exit(1)
 match = re.search(r'<script\s+type="module">([\s\S]*?)</script>', html)
 if not match:
     print("Inline module script not found")
