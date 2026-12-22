@@ -48,6 +48,9 @@ asset_script_text = asset_script.read_text(encoding="utf-8")
 for required_asset in (
     "asphalt_03",
     "cobblestone_01",
+    "brick_wall_006",
+    "concrete",
+    "clay_roof_tiles_02",
     "_2k.jpg",
     "sha256sum",
     "low-poly-city-car",
