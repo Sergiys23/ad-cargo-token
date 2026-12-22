@@ -37,7 +37,7 @@ These models are placed only in the Android scene at their real approximate dime
 | Concrete | Residential and office building façades | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/concrete |
 | Clay Roof Tiles 02 | Sloped roofs of the historic buildings | 2K diffuse, OpenGL normal and roughness maps | CC0 | https://polyhaven.com/a/clay_roof_tiles_02 |
 
-| Kenney Impact Sounds | Five randomized footstep variations each for concrete, grass and carpet | OGG, CC0 | https://kenney.nl/assets/impact-sounds |
+
 
 The three field recordings are generic European ambience recordings, not recordings made in Poltava. The game crossfades the garden recording near Korpusnyi Garden and road ambience farther away. Footsteps are played on concrete, grass and carpet surfaces when sound is enabled. Audio is muted by default until the player taps the sound control.
 
@@ -56,3 +56,5 @@ Selected categories and in-game use:
 - Parked vehicles: ambulance, waste truck, taxi and city bus.
 
 License: CC0 1.0 Universal, from the upstream repository's LICENSE file. The original pack contains flat-colour low-poly assets and does not include photographic material.
+
+The ambient soundscape and footsteps are generated locally with Web Audio, so no external recordings or sound files are required. The system creates traffic wash, a quiet city bed, bird-like chirps near Korpusnyi Garden, and differentiated step impacts for concrete, grass and carpet. All sounds remain muted until enabled by the player. This is procedural audio, not a field recording from Poltava.
