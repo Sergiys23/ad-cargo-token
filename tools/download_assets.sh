@@ -33,6 +33,20 @@ curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-t
   --output app/src/main/assets/models/low-poly-city-bus.glb
 test -s app/src/main/assets/models/low-poly-city-car.glb
 test -s app/src/main/assets/models/low-poly-city-bus.glb
+python3 - <<'PY'
+from pathlib import Path
+for filename in ("low-poly-city-car.glb", "low-poly-city-bus.glb"):
+    path = Path("app/src/main/assets/models") / filename
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    if len(header) != 12 or header[:4] != b"glTF":
+        raise SystemExit(f"Invalid GLB header: {filename}")
+    version = int.from_bytes(header[4:8], "little")
+    declared_size = int.from_bytes(header[8:12], "little")
+    if version != 2 or declared_size != path.stat().st_size:
+        raise SystemExit(f"Invalid GLB version/length: {filename}")
+    print(f"Validated {filename}: glTF {version}, {declared_size} bytes")
+PY
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" \
   --output app/src/main/assets/GLTFLoader.js
