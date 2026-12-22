@@ -35,11 +35,10 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
-const audioRoot=isAndroidAssetHost?'./audio/':'https://audio.sfxjar.com/audio/';
 const ambience={
-  traffic:new Audio(audioRoot+(isAndroidAssetHost?'street-and-roads.mp3':'0608.mp3')),
-  garden:new Audio(audioRoot+(isAndroidAssetHost?'city-garden.mp3':'2457.mp3')),
-  centre:new Audio(audioRoot+(isAndroidAssetHost?'city-centre.mp3':'2762.mp3'))
+  traffic:new Audio(isAndroidAssetHost?'./audio/street-and-roads.mp3':'https://bigsoundbank.com/UPLOAD/mp3/608.mp3'),
+  garden:new Audio(isAndroidAssetHost?'./audio/city-garden.mp3':'https://bigsoundbank.com/UPLOAD/mp3/2457.mp3'),
+  centre:new Audio(isAndroidAssetHost?'./audio/city-centre.mp3':'https://bigsoundbank.com/UPLOAD/mp3/2762.mp3')
 };
 Object.values(ambience).forEach(track=>{track.loop=true;track.preload='none';track.volume=0});
 const footstepSets={concrete:[],grass:[],carpet:[]};
