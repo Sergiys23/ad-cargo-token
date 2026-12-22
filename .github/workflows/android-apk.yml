@@ -40,6 +40,8 @@ jobs:
           curl --fail --location --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js --output app/src/main/assets/three.module.js
           test -s app/src/main/assets/three.module.js
           echo "Three.js bytes: $(wc -c < app/src/main/assets/three.module.js)"
+      - name: Download licensed Poltava PBR textures
+        run: bash tools/download_assets.sh
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Report APK size
