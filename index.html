@@ -35,19 +35,19 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
-const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/';
+const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/';
 const localTextureRoot='./textures/';
 function loadPoltavaPbr(setName,slug){
   const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
   const prefix=isAndroidAssetHost?localTextureRoot+slug+'/':remoteTextureRoot+slug+'/';
-  const files={diffuse:slug+'_diff_4k.jpg',normal:slug+'_nor_gl_4k.jpg',roughness:slug+'_rough_4k.jpg'};
+  const files={diffuse:slug+'_diff_2k.jpg',normal:slug+'_nor_gl_2k.jpg',roughness:slug+'_rough_2k.jpg'};
   for(const [key,file] of Object.entries(files)){
     loader.load(prefix+file,texture=>{
       texture.colorSpace=key==='diffuse'?THREE.SRGBColorSpace:THREE.NoColorSpace;
       texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
       texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
       pbrSets[setName][key]=texture;
-      applyPoltavaPbr();
+      if(Object.values(pbrSets).every(set=>Object.values(set).every(Boolean)))applyPoltavaPbr();
     },undefined,()=>console.warn('Texture unavailable:',prefix+file));
   }
 }
