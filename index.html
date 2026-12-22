@@ -7,7 +7,7 @@
 @media(min-width:800px){.bottom{max-width:850px;left:50%;right:auto;width:calc(100% - 40px);transform:translateX(-50%)}}
 </style></head><body><div id="game"></div><div id="hud">
 <div class="top"><div class="panel"><div class="brand">URBAN LIFE <span style="color:#8cf0bb">3D</span></div><div id="clock" style="font-size:18px;font-weight:900">08:00</div><div id="weather" style="font-size:10px;color:#a8bacb">ПОЛТАВА · ЯСНО</div></div><div class="panel stats"><div class="stat">Енергія<div class="bar"><i id="energy"></i></div></div><div class="stat">Голод<div class="bar"><i id="hunger"></i></div></div><div class="stat">Настрій<div class="bar"><i id="mood"></i></div></div></div><div class="panel"><div style="font-size:10px;color:#9db4c8">БАЛАНС</div><div class="money" id="cash">₴ 2 500</div></div></div>
-<div class="panel mission" id="mission">Завдання: знайди роботу біля синьої будівлі</div><div class="center"></div>
+<div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><div class="center"></div>
 <div class="hint">Лівий джойстик · праворуч дії · рухай камерою свайпом</div>
 <div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button></div></div>
 <div class="toast" id="toast"></div></div>
@@ -20,20 +20,180 @@ const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x657d68));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.5,7),mat(0x72513a));trunk.position.set(x,.75,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),mat(0x39764c));crown.position.set(x,2,z);crown.castShadow=true;scene.add(crown)}
-// Roads, pavements and compact modern city block
-box(0,.03,0,220,.06,8,0x303a43);box(0,.04,0,220,.02,.12,0xe7d9a5);
-for(let x=-95;x<100;x+=8){box(x,.07,0,3,.02,.12,0xf1e7c5)}
-box(0,.08,5.2,220,.16,2.5,0xb9b8ae);box(0,.08,-5.2,220,.16,2.5,0xb9b8ae);
-const buildings=[[-12,-15,9,13,0x9aa9b5],[-27,-22,11,19,0xc3b7a3],[13,-18,12,16,0xd0d8dd],[29,-24,10,22,0x8298a8],[-14,18,12,14,0xc7c5bc],[16,19,10,17,0xa4b6bf]];
-for(const [x,z,w,h,c] of buildings){box(x,0,z,w,h,w*.8,c);for(let yy=2;yy<h-1;yy+=2.5)for(let xx=-w/2+1;xx<w/2-0.5;xx+=2){const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.08),mat(0x78a9bd,.3));win.position.set(x+xx,yy,z+w*.4+.05);scene.add(win)}}
-const office=box(5,0,-7,9,7,8,0x397d9d);office.material=mat(0x397d9d);office.userData.kind='work';office.userData.label='Офіс працевлаштування';
-const shop=box(-7,0,8,8,4,7,0xc18d55);shop.userData.kind='shop';
-const home=box(0,0,29,14,5,12,0x8b9b80);home.userData.kind='home';
+// POLTAVA: central city layout, based on the Round Square and historic plateau.
+const terrainGeometry=new THREE.PlaneGeometry(220,220,88,88);
+const terrainPositions=terrainGeometry.attributes.position;
+for(let i=0;i<terrainPositions.count;i++){
+  const wx=terrainPositions.getX(i), wz=-terrainPositions.getY(i);
+  const t=THREE.MathUtils.clamp((wx-42)/28,0,1);
+  const smooth=t*t*(3-2*t);
+  terrainPositions.setZ(i,-9*smooth);
+}
+terrainGeometry.computeVertexNormals();
+const ground=new THREE.Mesh(terrainGeometry,mat(0x71856c));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-for(let x=-45;x<=45;x+=9){if(Math.abs(x)<5)continue;tree(x,9);tree(x,-10)}
-// Street lamps
-for(let x=-40;x<=40;x+=12){box(x,.1,3.8,.12,4,.12,0x343b40);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),mat(0xffe8a5));lamp.position.set(x,4.1,3.8);scene.add(lamp)}
-// Light city traffic on the main road
+function roadSegment(x1,z1,x2,z2,width=7,color=0x30383d){
+  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+  const r=box((x1+x2)/2,.04,(z1+z2)/2,width,.1,len,color);
+  r.rotation.y=Math.atan2(dx,dz);r.receiveShadow=true;return r;
+}
+function cityLabel(text,x,y,z,scale=1){
+  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=180;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='rgba(13,28,37,.88)';ctx.beginPath();ctx.roundRect(12,12,744,156,28);ctx.fill();
+  ctx.strokeStyle='rgba(218,238,229,.9)';ctx.lineWidth=6;ctx.stroke();
+  ctx.fillStyle='#f4f7ed';ctx.font='700 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,384,92,700);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+  sprite.position.set(x,y,z);sprite.scale.set(12*scale,2.8*scale,1);scene.add(sprite);return sprite;
+}
+function classicBuilding(x,z,angle,w,h,d,color){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=angle+Math.PI;scene.add(g);
+  const part=(px,py,pz,pw,ph,pd,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),mat(c));m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  part(0,.35,0,w+1,.7,d+1,0x8d8a7d);part(0,h/2,0,w,h,d,color);
+  part(0,h+.13,0,w+.35,.26,d+.35,0xe3dccb);
+  const front=d/2+.07;
+  const columns=Math.max(4,Math.floor(w/2.1));
+  for(let i=0;i<columns;i++){
+    const px=-w/2+.9+i*(w-1.8)/(columns-1);
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,Math.min(4.1,h*.62),9),mat(0xe8e0cd));
+    c.position.set(px,Math.min(4.1,h*.62)/2+.55,front+.12);c.castShadow=true;g.add(c);
+  }
+  for(let row=0;row<Math.floor((h-2)/2.5);row++){
+    const yy=2+row*2.5;
+    for(let col=0;col<Math.max(2,Math.floor(w/2.4));col++){
+      const px=-w/2+1.3+col*(w-2.6)/Math.max(1,Math.floor(w/2.4)-1);
+      const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.15,.1),mat(0x638da0,.35));
+      win.position.set(px,yy,front+.1);g.add(win);
+    }
+  }
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.54,1.3,4),mat(0xd8d0bd));
+  roof.rotation.y=Math.PI/4;roof.position.y=h+.75;roof.castShadow=true;g.add(roof);
+  return g;
+}
+function apartment(x,z,w,d,h,color){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.y=h/2;b.castShadow=true;b.receiveShadow=true;g.add(b);
+  for(let y=2;y<h-1;y+=2.7)for(let xx=-w/2+1;xx<w/2-.5;xx+=2.4){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,.08),mat(0x527c91,.35));
+    win.position.set(xx,y,d/2+.05);g.add(win);
+  }
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.35,d+.3),mat(0x777c78));roof.position.y=h+.12;g.add(roof);
+  return g;
+}
+
+// Vorskla valley: the eastern edge of the city drops from the plateau to the river.
+const river=new THREE.Mesh(new THREE.PlaneGeometry(42,210),new THREE.MeshStandardMaterial({color:0x397c91,roughness:.28,metalness:.12}));
+river.rotation.x=-Math.PI/2;river.position.set(88,-9.35,0);scene.add(river);
+for(let i=0;i<14;i++){
+  const ripple=new THREE.Mesh(new THREE.BoxGeometry(12+((i*7)%9),.025,.12),mat(0x77b4bf,.3));
+  ripple.position.set(72+(i%3)*9,-9.05,-88+i*13);ripple.rotation.y=(i%2)*.08;scene.add(ripple);
+}
+roadSegment(44,-105,44,105,1.2,0x8c8f80); // edge path above the valley
+
+// Eight avenues radiate from the Round Square, matching Poltava's defining plan.
+const centerX=0,centerZ=0;
+for(let i=0;i<8;i++){
+  const a=i*Math.PI/4, sx=Math.sin(a), sz=Math.cos(a);
+  roadSegment(centerX+sx*17.5,centerZ+sz*17.5,centerX+sx*104,centerZ+sz*104,7,0x30383d);
+  roadSegment(centerX+sx*17.5-sz*4.2,centerZ+sz*17.5+sx*4.2,centerX+sx*104-sz*4.2,centerZ+sz*104+sx*4.2,.55,0xaaa99a);
+  roadSegment(centerX+sx*17.5+sz*4.2,centerZ+sz*17.5-sx*4.2,centerX+sx*104+sz*4.2,centerZ+sz*104-sx*4.2,.55,0xaaa99a);
+}
+const ringRoad=new THREE.Mesh(new THREE.RingGeometry(13.1,17.6,120),mat(0x343c40));
+ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveShadow=true;scene.add(ringRoad);
+
+// Korpusnyi Garden: circular green space, cross-axes, formal beds and the central monument.
+const park=new THREE.Mesh(new THREE.CylinderGeometry(12.9,12.9,.18,96),mat(0x527a4d));
+park.position.set(0,.12,0);park.receiveShadow=true;scene.add(park);
+for(const angle of [Math.PI/4,-Math.PI/4]){
+  const path=box(0,.25,0,1.65,.05,22,0xc7c0a5);path.rotation.y=angle;
+}
+for(let i=0;i<24;i++){
+  const a=i*Math.PI*2/24,x=Math.sin(a)*9.7,z=Math.cos(a)*9.7;
+  tree(x,z);
+}
+for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,x=Math.sin(a)*5.6,z=Math.cos(a)*5.6;
+  const bed=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.28,12),mat(i%2?0x9b9d60:0x7e9d5c));
+  bed.position.set(x,.34,z);scene.add(bed);
+}
+const monumentBase=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.5,.55,12),mat(0xb8ad91));monumentBase.position.y=.48;scene.add(monumentBase);
+const monument=new THREE.Mesh(new THREE.CylinderGeometry(.72,1,5.8,10),mat(0xd0c6ad));monument.position.y=3.55;monument.castShadow=true;scene.add(monument);
+const monumentTop=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),mat(0xb69c6c));monumentTop.position.y=6.7;scene.add(monumentTop);
+for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  classicBuilding(Math.sin(a)*25,Math.cos(a)*25,a,10.5,11+(i%3)*2,7.5,[0xb9b5a8,0xc7c0ad,0xa9b5b0,0xd0c7b4][i%4]);
+}
+cityLabel('КРУГЛА ПЛОЩА',0,14,0,1.1);
+cityLabel('КОРПУСНИЙ САД',0,4,5.4,.65);
+
+// Sobornosti Street connects the provincial Round Square with the historic fortress on Ivanova Hora.
+roadSegment(0,-17,0,-34,8,0x343a40);
+roadSegment(-5.3,-17,-5.3,-34,.6,0xb1aa98);roadSegment(5.3,-17,5.3,-34,.6,0xb1aa98);
+cityLabel('ВУЛИЦЯ СОБОРНОСТІ',0,5,-22,.75);
+
+// Ivanova Hora and the White Rotunda, set on the raised historic plateau.
+const hill=new THREE.Mesh(new THREE.CylinderGeometry(17,24,7,48),mat(0x84906b));
+hill.position.set(0,3.45,-43);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);
+const hillWalk=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.18,48),mat(0xb9b49e));
+hillWalk.position.set(0,7.05,-43);scene.add(hillWalk);
+const rotunda=new THREE.Group();rotunda.position.set(0,7.15,-43);scene.add(rotunda);
+const rotundaBase=new THREE.Mesh(new THREE.BoxGeometry(11,.35,7),mat(0xe7e2d5));rotundaBase.position.y=.25;rotunda.add(rotundaBase);
+const rotundaPoints=[];
+for(let i=0;i<8;i++){
+  const a=-2.05+i*(4.1/7),x=Math.sin(a)*4.8,z=Math.cos(a)*4.8;
+  rotundaPoints.push(new THREE.Vector3(x,9,z));
+  const column=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,8.4,12),mat(0xf0eee4));
+  column.position.set(x,4.55,z);column.castShadow=true;rotunda.add(column);
+}
+for(let i=0;i<rotundaPoints.length-1;i++){
+  const p1=rotundaPoints[i],p2=rotundaPoints[i+1],dx=p2.x-p1.x,dz=p2.z-p1.z,len=Math.hypot(dx,dz);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.72,.7,len+.35),mat(0xf0eee4));
+  beam.position.set((p1.x+p2.x)/2,8.95,(p1.z+p2.z)/2);beam.rotation.y=Math.atan2(dx,dz);rotunda.add(beam);
+}
+cityLabel('БІЛА АЛЬТАНКА',0,19,-43,1);
+const cathedral=box(-10,7,-39,9,10,8,0xe7dfcd);
+const cathedralDome=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,12),mat(0xceb66d));cathedralDome.scale.y=1.35;cathedralDome.position.set(-10,18,-39);cathedralDome.castShadow=true;scene.add(cathedralDome);
+const domeCross=box(-10,21,-39,.12,2,.12,0xd5bd6f);
+cityLabel('ІВАНОВА ГОРА',-9,22,-32,.8);
+classicBuilding(10,-37,-Math.PI/2,12,8,8,0xb6a98f);
+classicBuilding(16,-48,-Math.PI/2,10,7,8,0xc2b7a4);
+
+// Neighborhoods around the historical core: mixed low-rise streets and apartment blocks.
+const residentialColors=[0xaaa99f,0xb8a58f,0x909fa2,0xc0b6a5,0x8d9c91,0xb7b9b3];
+for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+  const x=gx*15+((gz%2)*3),z=gz*15+5;
+  const dist=Math.hypot(x,z);
+  const onHistoricAxis=Math.abs(x)<7&&z< -16;
+  if(dist<34||onHistoricAxis||Math.hypot(x-29,z-5)<13||Math.hypot(x+27,z-18)<12||Math.hypot(x-26,z-37)<14)continue;
+  if(((gx*11+gz*7+80)%5)===0)continue;
+  const w=8+(Math.abs(gx*3+gz*5)%4)*1.5,d=8+(Math.abs(gx*7-gz*2)%3)*1.7,h=7+(Math.abs(gx*5+gz*3)%5)*2.2;
+  apartment(x,z,w,d,h,residentialColors[Math.abs(gx*3+gz*5)%residentialColors.length]);
+}
+for(let x=-58;x<=58;x+=18){
+  for(let z=-54;z<=54;z+=18){
+    const dist=Math.hypot(x,z);
+    if(dist<29||Math.hypot(x-29,z-5)<15||Math.hypot(x+27,z-18)<13||Math.hypot(x-26,z-37)<16)continue;
+    tree(x,z);
+  }
+}
+
+// Functional buildings stay on the map, but now belong to a Poltava residential district.
+const office=box(29,0,5,10,8,9,0x397d9d);office.material=mat(0x397d9d);office.userData.kind='work';office.userData.label='Міський офіс';
+const officeSign=box(29,6,0,7,.9,.18,0xe7e2d3);
+const shop=box(-27,0,18,9,4.5,8,0xc18d55);shop.userData.kind='shop';
+const shopRoof=box(-27,4.6,18,9.4,.35,8.4,0x6d4d39);
+const home=box(26,0,37,14,5,12,0x8b9b80);home.userData.kind='home';
+for(let x=-52;x<=52;x+=13){
+  if(Math.abs(x)<7)continue;
+  box(x,.1,4.7,.13,4.1,.13,0x343b40);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),mat(0xffe8a5));lamp.position.set(x,4.25,4.7);scene.add(lamp);
+}
+cityLabel('РАЙОН КРУГЛОЇ ПЛОЩІ',-31,9,29,.7);
+cityLabel('ДОЛИНА ВОРСКЛИ',81,-5,0,.75);
+
+// Traffic follows the east-west avenue; vehicles remain lightweight primitive meshes.
 const traffic=[];
 function makeCar(x,z,color,speed){
   const car=new THREE.Group();
@@ -45,9 +205,9 @@ function makeCar(x,z,color,speed){
   car.position.set(x,0,z);scene.add(car);traffic.push({group:car,speed});
 }
 makeCar(-35,-1.5,0x477da5,3.1);makeCar(3,1.5,0xc6c9ce,4.2);makeCar(39,-1.5,0xb66d53,2.6);
- 
+
 // Player
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x315f8a));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd6aa86));head.position.y=1.85;player.add(head);scene.add(player);player.position.set(0,0,12);
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x315f8a));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd6aa86));head.position.y=1.85;player.add(head);scene.add(player);player.position.set(26,0,37);
 let yaw=0,move={x:0,y:0},cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
 const key={};addEventListener('keydown',e=>key[e.key.toLowerCase()]=true);addEventListener('keyup',e=>key[e.key.toLowerCase()]=false);
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;
@@ -55,7 +215,7 @@ function joyMove(e){const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]
 joy.addEventListener('pointerdown',e=>{joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyOn)joyMove(e)});['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,()=>{joyOn=false;move={x:0,y:0};stick.style.transform=''}));
 let drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){drag=true;lastX=e.clientX}});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
 function notify(s){const el=document.querySelector('#toast');el.textContent=s;el.style.display='block';clearTimeout(notify.t);notify.t=setTimeout(()=>el.style.display='none',2300)}
-function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';document.querySelector('#clock').textContent=String(Math.floor(minutes/60)%24).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй змінами, стеж за голодом та відпочивай удома':'Завдання: знайди роботу біля синьої будівлі'}
+function updateHud(){document.querySelector('#cash').textContent='₴ '+Math.round(cash).toLocaleString('uk-UA');for(const [id,v] of [['energy',energy],['hunger',hunger],['mood',mood]])document.querySelector('#'+id).style.width=Math.max(0,v)+'%';document.querySelector('#clock').textContent=String(Math.floor(minutes/60)%24).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');document.querySelector('#mission').textContent=job?'Завдання: працюй у Полтаві, стеж за голодом та відпочивай удома':'Маршрут: дістанься Круглої площі'}
 function save(showMessage=true){localStorage.setItem('urban-life-save-v2',JSON.stringify({version:2,x:player.position.x,z:player.position.z,cash,energy,hunger,mood,minutes,job}));if(showMessage)notify('Прогрес збережено на цьому пристрої')}
 function load(){try{const s=JSON.parse(localStorage.getItem('urban-life-save-v2')||localStorage.getItem('urban-life-save'));if(s){player.position.set(Number.isFinite(s.x)?s.x:0,0,Number.isFinite(s.z)?s.z:12);cash=Number.isFinite(s.cash)?s.cash:cash;energy=Number.isFinite(s.energy)?THREE.MathUtils.clamp(s.energy,0,100):energy;hunger=Number.isFinite(s.hunger)?THREE.MathUtils.clamp(s.hunger,0,100):hunger;mood=Number.isFinite(s.mood)?THREE.MathUtils.clamp(s.mood,0,100):mood;minutes=Number.isFinite(s.minutes)?s.minutes:minutes;job=!!s.job}}catch{}}
 load();document.querySelector('#save').onclick=()=>save(true);
