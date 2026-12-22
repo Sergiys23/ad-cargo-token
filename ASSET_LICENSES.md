@@ -11,3 +11,8 @@ Files are fetched from Poly Haven's official download host by `tools/download_as
 
 Poly Haven license: https://polyhaven.com/license
 CC0 1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/
+
+| Low-poly City - Car | Moving city traffic | GLB, 45 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-car-6f062e21 |
+| Low-poly City - Bus | Moving city bus traffic | GLB, 56 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-bus-49c04273 |
+
+The vehicle meshes are loaded with Three.js GLTFLoader. Android uses locally bundled GLB models; procedural vehicles remain as a fallback if a model fails to load. The GLTFLoader build is pinned to Three.js 0.160.0 and patched to resolve the bundled local Three.js module.
