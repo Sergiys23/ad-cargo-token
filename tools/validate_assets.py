@@ -52,6 +52,10 @@ if "startProceduralAmbience" not in html or "AudioContext" not in html:
     print("Offline procedural ambience is missing")
     sys.exit(1)
 
+if "drawMiniMap" not in html or "miniMap" not in html or "requestAnimationFrame(animate)" not in html:
+    print("Poltava live mini-map is missing or detached from the game loop")
+    sys.exit(1)
+
 for required_asset in (
     "asphalt_03",
     "cobblestone_01",
