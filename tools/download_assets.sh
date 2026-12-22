@@ -21,7 +21,7 @@ download_set cobblestone_01
 
 (
   cd app/src/main/assets
-  find textures -type f -name '*.jpg' -print0 | sort -z | xargs -0 sha256sum > TEXTURE_SHA256SUMS.txt
+  find textures -type f -name '*.jpg' -print0 | sort -z | xargs -0 sha256sum > ASSET_SHA256SUMS.txt
 )
 echo "Downloading CC0 vehicle models and loader..."
 mkdir -p app/src/main/assets/models
@@ -49,8 +49,8 @@ if "from './three.module.js';" not in s:
 PY
 (
   cd app/src/main/assets
-  find models -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum >> TEXTURE_SHA256SUMS.txt
-  sha256sum GLTFLoader.js >> TEXTURE_SHA256SUMS.txt
+  find models -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum >> ASSET_SHA256SUMS.txt
+  sha256sum GLTFLoader.js >> ASSET_SHA256SUMS.txt
 )
 ls -lh app/src/main/assets/models app/src/main/assets/GLTFLoader.js
 echo "CC0 vehicle models and local GLTF loader: OK"
