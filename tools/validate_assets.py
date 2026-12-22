@@ -24,7 +24,7 @@ except Exception as exc:
     sys.exit(1)
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
-match = re.search(r'<script\\s+type="module">([\\s\\S]*?)</script>', html)
+match = re.search(r'<script\s+type="module">([\s\S]*?)</script>', html)
 if not match:
     print("Inline module script not found")
     sys.exit(1)
