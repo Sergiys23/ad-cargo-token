@@ -56,6 +56,20 @@ if "drawMiniMap" not in html or "miniMap" not in html or "requestAnimationFrame(
     print("Poltava live mini-map is missing or detached from the game loop")
     sys.exit(1)
 
+for feature, tokens in {
+    "360-degree orbit camera": ("cameraPointers", "pitch=THREE.MathUtils.clamp", "cameraDistance", "pointermove"),
+    "humanoid player model": ("armPivots", "legPivots", "backpack", "eyeMat", "CapsuleGeometry"),
+    "movement physics": ("worldColliders", "velocity.y-=18*dt", "grounded", "inputX*maxSpeed"),
+    "jump action": ('id="jump"', "velocity.y=7.1"),
+    "Poltava street details": ("function crosswalk", "crosswalk(0,-19", "РАЙОН КРУГЛОЇ ПЛОЩІ"),
+}.items():
+    if not all(token in html for token in tokens):
+        print(f"Missing gameplay feature: {feature}")
+        sys.exit(1)
+if "Math.floor(minutes)%1440" not in html:
+    print("Game clock must display rounded integer minutes")
+    sys.exit(1)
+
 for required_asset in (
     "asphalt_03",
     "cobblestone_01",
