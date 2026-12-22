@@ -33,6 +33,12 @@ terrainGeometry.computeVertexNormals();
 const ground=new THREE.Mesh(terrainGeometry,mat(0x71856c));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
+function poltavaGroundHeight(x){
+  const t=THREE.MathUtils.clamp((x-42)/28,0,1);
+  const smooth=t*t*(3-2*t);
+  return -9*smooth;
+}
+
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
 let soundEnabled=false,footstepCooldown=0,audioContext=null,ambientNodes=null,birdTimer=null;
@@ -173,16 +179,43 @@ function applyPoltavaPbr(){
   });
 }
 function tagPbr(mesh,type,repeatX=1,repeatY=1){mesh.userData.pbrType=type;mesh.userData.pbrRepeat=[repeatX,repeatY];return mesh;}
-function roadSegment(x1,z1,x2,z2,width=7,color=0x30383d){
-  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
-  const r=box((x1+x2)/2,.04,(z1+z2)/2,width,.1,len,color);
-  r.rotation.y=angle;r.receiveShadow=true;tagPbr(r,'asphalt',width/5,len/5);
-  for(const side of [-1,1]){
-    const offset=side*(width/2+1.15),sx=Math.cos(angle)*offset,sz=-Math.sin(angle)*offset;
-    const walk=box((x1+x2)/2+sx,.085,(z1+z2)/2+sz,1.65,.12,len,0xb9b4a6);
-    walk.rotation.y=angle;walk.receiveShadow=true;tagPbr(walk,'cobblestone',1.4,len/2.4);
+function roadStrip(x1,z1,x2,z2,width,thickness,color,pbrType,sideOffset=0){
+  const dx=x2-x1,dz=z2-z1,horizontalLength=Math.hypot(dx,dz);
+  const segments=Math.max(1,Math.ceil(horizontalLength/12));
+  const sideDir=new THREE.Vector3(dz,0,-dx).normalize();
+  let first=null;
+  for(let i=0;i<segments;i++){
+    const t0=i/segments,t1=(i+1)/segments,tm=(t0+t1)/2;
+    const ax=THREE.MathUtils.lerp(x1,x2,t0)+sideDir.x*sideOffset;
+    const az=THREE.MathUtils.lerp(z1,z2,t0)+sideDir.z*sideOffset;
+    const bx=THREE.MathUtils.lerp(x1,x2,t1)+sideDir.x*sideOffset;
+    const bz=THREE.MathUtils.lerp(z1,z2,t1)+sideDir.z*sideOffset;
+    const y0=poltavaGroundHeight(ax),y1=poltavaGroundHeight(bx);
+    const direction=new THREE.Vector3(bx-ax,y1-y0,bz-az);
+    const segmentLength=direction.length();direction.normalize();
+    const up=new THREE.Vector3().crossVectors(direction,sideDir).normalize();
+    const matrix=new THREE.Matrix4().makeBasis(sideDir,up,direction);
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,thickness,segmentLength+.16),mat(color));
+    mesh.position.set(
+      THREE.MathUtils.lerp(x1,x2,tm)+sideDir.x*sideOffset,
+      poltavaGroundHeight(THREE.MathUtils.lerp(x1,x2,tm)+sideDir.x*sideOffset)+thickness*.5+.025,
+      THREE.MathUtils.lerp(z1,z2,tm)+sideDir.z*sideOffset
+    );
+    mesh.quaternion.setFromRotationMatrix(matrix);
+    mesh.receiveShadow=true;tagPbr(mesh,pbrType,width/5,segmentLength/5);
+    scene.add(mesh);if(!first)first=mesh;
   }
-  return r;
+  return first;
+}
+function roadSegment(x1,z1,x2,z2,width=7,color=0x30383d,sidewalks=true){
+  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+  const road=roadStrip(x1,z1,x2,z2,width,.1,color,'asphalt');
+  if(sidewalks){
+    const offset=width/2+1.15;
+    roadStrip(x1,z1,x2,z2,1.65,.12,0xb9b4a6,'cobblestone',offset);
+    roadStrip(x1,z1,x2,z2,1.65,.12,0xb9b4a6,'cobblestone',-offset);
+  }
+  return road;
 }
 function cityLabel(text,x,y,z,scale=1){
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=180;
@@ -195,7 +228,7 @@ function cityLabel(text,x,y,z,scale=1){
   sprite.position.set(x,y,z);sprite.scale.set(12*scale,2.8*scale,1);scene.add(sprite);return sprite;
 }
 function classicBuilding(x,z,angle,w,h,d,color){
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=angle+Math.PI;scene.add(g);
+  const g=new THREE.Group();g.position.set(x,poltavaGroundHeight(x),z);g.rotation.y=angle+Math.PI;scene.add(g);
   const part=(px,py,pz,pw,ph,pd,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),mat(c));m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
   part(0,.35,0,w+1,.7,d+1,0x8d8a7d);const facade=part(0,h/2,0,w,h,d,color);tagPbr(facade,'brick',Math.max(2,w/2),Math.max(2,h/2));
   part(0,h+.13,0,w+.35,.26,d+.35,0xe3dccb);
@@ -219,7 +252,7 @@ function classicBuilding(x,z,angle,w,h,d,color){
   return g;
 }
 function apartment(x,z,w,d,h,color){
-  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const g=new THREE.Group();g.position.set(x,poltavaGroundHeight(x),z);scene.add(g);
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.y=h/2;b.castShadow=true;b.receiveShadow=true;tagPbr(b,'concrete',Math.max(2,w/3),Math.max(2,h/3));g.add(b);
   for(let y=2;y<h-1;y+=2.7)for(let xx=-w/2+1;xx<w/2-.5;xx+=2.4){
     const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,.08),mat(0x527c91,.35));
@@ -243,8 +276,8 @@ const centerX=0,centerZ=0;
 for(let i=0;i<8;i++){
   const a=i*Math.PI/4, sx=Math.sin(a), sz=Math.cos(a);
   roadSegment(centerX+sx*17.5,centerZ+sz*17.5,centerX+sx*104,centerZ+sz*104,7,0x30383d);
-  roadSegment(centerX+sx*17.5-sz*4.2,centerZ+sz*17.5+sx*4.2,centerX+sx*104-sz*4.2,centerZ+sz*104+sx*4.2,.55,0xaaa99a);
-  roadSegment(centerX+sx*17.5+sz*4.2,centerZ+sz*17.5-sx*4.2,centerX+sx*104+sz*4.2,centerZ+sz*104-sx*4.2,.55,0xaaa99a);
+  roadSegment(centerX+sx*17.5-sz*4.2,centerZ+sz*17.5+sx*4.2,centerX+sx*104-sz*4.2,centerZ+sz*104+sx*4.2,.55,0xaaa99a,false);
+  roadSegment(centerX+sx*17.5+sz*4.2,centerZ+sz*17.5-sx*4.2,centerX+sx*104+sz*4.2,centerZ+sz*104-sx*4.2,.55,0xaaa99a,false);
 }
 const ringRoad=new THREE.Mesh(new THREE.RingGeometry(13.1,17.6,120),mat(0x343c40));
 ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveShadow=true;tagPbr(ringRoad,'asphalt',8,8);scene.add(ringRoad);
@@ -362,7 +395,18 @@ for(let x=-52;x<=52;x+=13){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),mat(0xffe8a5));lamp.position.set(x,4.25,4.7);scene.add(lamp);
 }
 cityLabel('РАЙОН КРУГЛОЇ ПЛОЩІ',-31,9,29,.7);
-cityLabel('ДОЛИНА ВОРСКЛИ',81,-5,0,.75);
+
+// Lowland neighborhoods on the Vorskla floodplain: Podil and Levada.
+roadSegment(58,-48,80,-48,6,0x343b40);
+roadSegment(58,48,80,48,6,0x343b40);
+apartment(65,-39,12,10,7,0xb8ad98);
+apartment(75,-32,10,10,8,0x9da9a4);
+apartment(65,37,12,10,8,0xb2b0a4);
+apartment(76,30,13,11,10,0x9da9a4);
+apartment(58,19,10,9,6,0xc2b49f);
+cityLabel('ПОДІЛ',68,-4.3,-48,.82);
+cityLabel('ЛЕВАДА',75,-4.3,47,.82);
+cityLabel('ДОЛИНА ВОРСКЛИ',85,-4.4,0,.75);
 
 // Traffic follows the east-west avenue; vehicles remain lightweight primitive meshes.
 const traffic=[];
@@ -412,7 +456,7 @@ function loadLocalCityProps(file,placements,targetSize){
         const scale=targetSize/Math.max(size.x,size.z,.01);
         model.scale.setScalar(scale);model.rotation.y=p.r||0;model.updateMatrixWorld(true);
         const placedBounds=new THREE.Box3().setFromObject(model);
-        model.position.set(p.x,p.y-placedBounds.min.y,p.z);
+        model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
         model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
         model.userData.cityAsset=file;scene.add(model);
         if(file==='studio-apartment-30-m2-furnished'&&typeof home!=='undefined')home.visible=false;
@@ -500,11 +544,11 @@ loadLocalCityProps('poltava/ruas/asfalto_faixa_pedestre',[
   {x:0,y:.12,z:19,r:0},{x:19,y:.12,z:0,r:Math.PI/2},
   {x:0,y:.12,z:-19,r:0},{x:-19,y:.12,z:0,r:Math.PI/2}
 ],7);
-loadLocalCityProps('poltava/ruas/ciclovia',[{x:72,y:-8.8,z:0,r:Math.PI/2}],10);
-loadLocalCityProps('poltava/ruas/ponte',[{x:88,y:-9,z:0,r:0}],14);
+loadLocalCityProps('poltava/ruas/ciclovia',[{x:72,y:0,z:0,r:Math.PI/2}],10);
+loadLocalCityProps('poltava/ruas/ponte',[{x:88,y:0,z:0,r:0}],14);
 loadLocalCityProps('poltava/ruas/avenida_canteiro',[{x:0,y:.12,z:36,r:Math.PI/2}],15);
-loadLocalCityProps('poltava/parques/parque_linear',[{x:76,y:-8.8,z:-33,r:0}],13);
-loadLocalCityProps('poltava/parques/ecoparque',[{x:73,y:-8.8,z:34,r:0}],16);
+loadLocalCityProps('poltava/parques/parque_linear',[{x:76,y:0,z:-33,r:0}],13);
+loadLocalCityProps('poltava/parques/ecoparque',[{x:73,y:0,z:34,r:0}],16);
 
 // Parked services and public transport enrich the outer blocks without replacing moving traffic.
 loadLocalCityProps('poltava/veiculos/ambulancia',[{x:-64,y:0,z:-47,r:Math.PI/2}],4.2);
@@ -533,7 +577,7 @@ load();document.querySelector('#save').onclick=()=>save(true);
 document.querySelector('#rest').onclick=()=>{if(player.position.distanceTo(home.position)>11){notify('Підійди до будинку, щоб відпочити.');return}energy=Math.min(100,energy+48);mood=Math.min(100,mood+12);minutes+=360;hunger=Math.max(0,hunger-10);notify('Ти відпочив. Енергію відновлено.');updateHud();save(false)};
 document.querySelector('#work').onclick=()=>{if(player.position.distanceTo(office.position)>10){notify('Для роботи підійди до синього офісу.');return}if(!job){job=true;cash+=300;minutes+=30;energy=Math.max(0,energy-5);notify('Тебе взяли на роботу! Стартовий бонус ₴300.')}else if(energy<15){notify('Замало енергії. Відпочинь або поїж.')}else{cash+=850;energy=Math.max(0,energy-18);hunger=Math.max(0,hunger-12);minutes+=120;notify('Зміна завершена: +₴850')}updateHud()};document.querySelector('#eat').onclick=()=>{if(cash<120){notify('Не вистачає грошей на їжу.')}else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекусив. Голод зменшився.')}};
 document.querySelector('#interact').onclick=()=>{const workDistance=player.position.distanceTo(office.position),shopDistance=player.position.distanceTo(shop.position),homeDistance=player.position.distanceTo(home.position);if(workDistance<10){if(!job){job=true;cash+=300;notify('Вітаємо! Ти працевлаштований. Стартовий бонус ₴300.')}else notify('Ти на роботі. Натисни «Робота», щоб відпрацювати зміну.')}else if(shopDistance<10){if(cash<120)notify('Не вистачає грошей на перекус.');else{cash-=120;hunger=Math.min(100,hunger+35);mood=Math.min(100,mood+5);minutes+=15;notify('Перекус придбано за ₴120.')}}else if(homeDistance<12){energy=Math.min(100,energy+15);mood=Math.min(100,mood+5);notify('Трохи перепочив удома.')}else notify('Підійди до синього офісу, магазину або свого будинку.');updateHud()};
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky;const len=Math.hypot(ix,iy);if(len>.05){footstepCooldown-=dt;if(footstepCooldown<=0){playFootstep();footstepCooldown=.42}const speed=energy<10?2.2:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-iy/Math.max(1,len)*speed*dt);player.position.addScaledVector(right,ix/Math.max(1,len)*speed*dt);player.rotation.y=Math.atan2(-ix,-iy)+yaw;energy=Math.max(0,energy-.45*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;const kx=(key.d?1:0)-(key.a?1:0),ky=(key.s?1:0)-(key.w?1:0),ix=move.x+kx,iy=move.y+ky;const len=Math.hypot(ix,iy);if(len>.05){footstepCooldown-=dt;if(footstepCooldown<=0){playFootstep();footstepCooldown=.42}const speed=energy<10?2.2:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-iy/Math.max(1,len)*speed*dt);player.position.addScaledVector(right,ix/Math.max(1,len)*speed*dt);player.rotation.y=Math.atan2(-ix,-iy)+yaw;energy=Math.max(0,energy-.45*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x,-98,98);player.position.z=THREE.MathUtils.clamp(player.position.z,-98,98);
 const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,6.2,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);updateAudioMix();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
