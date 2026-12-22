@@ -44,7 +44,19 @@ jobs:
       - name: Download licensed Poltava PBR textures
         run: bash tools/download_assets.sh
       - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+        run: |
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt/3"
+            if gradle --no-daemon :app:assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency resolution failed; retrying after a short pause."
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "All Gradle build attempts failed." >&2
+          exit 1
       - name: Report APK size
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
