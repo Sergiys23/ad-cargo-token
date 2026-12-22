@@ -82,6 +82,10 @@ for required_asset in (
         print(f"Asset pipeline is missing: {required_asset}")
         sys.exit(1)
 
+if "poltava/comercial/restaurante" not in html or "poltava/publicos/museu" not in html or "poltava/residencial/predio_alto" not in html:
+    print("Curated Poltava GLB models are not connected to the scene")
+    sys.exit(1)
+
 for landmark in ("КРУГЛА ПЛОЩА", "КОРПУСНИЙ САД", "БІЛА АЛЬТАНКА", "ВОРСКЛИ"):
     if landmark not in html:
         print(f"Missing Poltava landmark: {landmark}")
