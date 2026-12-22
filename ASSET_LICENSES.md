@@ -40,3 +40,19 @@ These models are placed only in the Android scene at their real approximate dime
 | Kenney Impact Sounds | Five randomized footstep variations each for concrete, grass and carpet | OGG, CC0 | https://kenney.nl/assets/impact-sounds |
 
 The three field recordings are generic European ambience recordings, not recordings made in Poltava. The game crossfades the garden recording near Korpusnyi Garden and road ambience farther away. Footsteps are played on concrete, grass and carpet surfaces when sound is enabled. Audio is muted by default until the player taps the sound control.
+
+## Curated city kit: 36 GLB assets
+
+Source repository: https://github.com/kayquer/kit-cidade-lowpoly
+
+The source README identifies the pack as 207 binary glTF models under CC0 1.0, commercial reuse permitted, attribution optional. The Android build downloads a curated 36-model subset, verifies each GLB v2 header and file length, and stores SHA-256 hashes. The scene uses the selected files as visible placements across residential blocks, civic buildings, commerce, streets, parks, transit stops and parked service vehicles. Brazilian-only vegetation and wildlife are excluded from the Poltava map.
+
+Selected categories and in-game use:
+- Commerce: open-air market, hotel, corner shop, grocery market, fuel station and restaurant.
+- Public buildings: school, hospital, main church, museum, city administration and library.
+- Housing: detached houses, paired houses, apartment blocks and a residential complex.
+- Street furniture: benches, bins, recycling bins, bus stops, stop signs, streetlights and traffic signals.
+- Roads and public realm: pedestrian crossings, cycleway, bridge, landscaped avenue, linear park and eco-park.
+- Parked vehicles: ambulance, waste truck, taxi and city bus.
+
+License: CC0 1.0 Universal, from the upstream repository's LICENSE file. The original pack contains flat-colour low-poly assets and does not include photographic material.
