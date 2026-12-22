@@ -1,0 +1,11 @@
+{
+  "name": "Urban Life 3D",
+  "short_name": "Urban Life",
+  "description": "Мобільний 3D-симулятор сучасного життя",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101923",
+  "theme_color": "#101923",
+  "orientation": "landscape",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
