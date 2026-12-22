@@ -31,11 +31,38 @@ curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-t
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
   "https://www.innerscene.com/api/library/low-poly-city-bus-49c04273/download" \
   --output app/src/main/assets/models/low-poly-city-bus.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-bench-5709bcd8/download" \
+  --output app/src/main/assets/models/low-poly-city-bench.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-hydrant-f8c0a817/download" \
+  --output app/src/main/assets/models/low-poly-city-hydrant.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-bin-12f8624d/download" \
+  --output app/src/main/assets/models/low-poly-city-bin.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-apartment-building-low-24631848/download" \
+  --output app/src/main/assets/models/low-poly-city-apartment-building-low.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-city-office-building-low-fdbb611c/download" \
+  --output app/src/main/assets/models/low-poly-city-office-building-low.glb
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+  "https://www.innerscene.com/api/library/low-poly-character-casual-female-walking-static-befaef7b/download" \
+  --output app/src/main/assets/models/low-poly-character-casual-female-walking-static.glb
 test -s app/src/main/assets/models/low-poly-city-car.glb
 test -s app/src/main/assets/models/low-poly-city-bus.glb
 python3 - <<'PY'
 from pathlib import Path
-for filename in ("low-poly-city-car.glb", "low-poly-city-bus.glb"):
+for filename in (
+    "low-poly-city-car.glb",
+    "low-poly-city-bus.glb",
+    "low-poly-city-bench.glb",
+    "low-poly-city-hydrant.glb",
+    "low-poly-city-bin.glb",
+    "low-poly-city-apartment-building-low.glb",
+    "low-poly-city-office-building-low.glb",
+    "low-poly-character-casual-female-walking-static.glb",
+):
     path = Path("app/src/main/assets/models") / filename
     with path.open("rb") as stream:
         header = stream.read(12)
