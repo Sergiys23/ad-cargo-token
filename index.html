@@ -605,20 +605,30 @@ for(const side of [-1,1]){
 }
 const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),skin);nose.scale.set(.7,.85,.8);nose.position.set(0,-.035,-.224);head.add(nose);
 const mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),mat(0x7d3f3a));mouth.position.set(0,-.105,-.214);head.add(mouth);
-const armPivots=[],legPivots=[];
+const armPivots=[],legPivots=[],elbowPivots=[],kneePivots=[];
 function capsulePart(parent,r,length,material,y){
-  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,4,8),material);mesh.position.y=y;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,5,10),material);mesh.position.y=y;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.39,1.48,0);player.add(arm);armPivots.push(arm);
-  capsulePart(arm,.115,.39,jacketMat,-.29);
-  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.11,9),shirtMat);cuff.position.y=-.54;arm.add(cuff);
-  capsulePart(arm,.085,.27,skin,-.69);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,9,8),skin);hand.position.y=-.87;arm.add(hand);
+  capsulePart(arm,.12,.34,jacketMat,-.22);
+  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.135,12,10),jacketMat);shoulder.position.y=-.09;arm.add(shoulder);
+  const elbow=new THREE.Group();elbow.position.y=-.46;arm.add(elbow);elbowPivots.push(elbow);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.102,.102,.10,10),shirtMat);cuff.position.y=-.04;elbow.add(cuff);
+  capsulePart(elbow,.085,.30,skin,-.20);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),skin);hand.position.set(0,-.42,-.012);elbow.add(hand);
+  for(let finger=0;finger<4;finger++){
+    const digit=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.07,3,6),skin);
+    digit.position.set((finger-1.5)*.035,-.49,-.025);digit.rotation.z=-.18;elbow.add(digit);
+  }
   const leg=new THREE.Group();leg.position.set(side*.16,.73,0);player.add(leg);legPivots.push(leg);
-  capsulePart(leg,.135,.37,pantsMat,-.23);
-  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,4,8),pantsMat);shin.position.y=-.59;leg.add(shin);
-  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.38),shoeMat);shoe.position.set(0,-.84,-.075);shoe.castShadow=true;leg.add(shoe);
+  capsulePart(leg,.145,.32,pantsMat,-.20);
+  const knee=new THREE.Group();knee.position.y=-.43;leg.add(knee);kneePivots.push(knee);
+  const kneeCap=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),pantsMat);kneeCap.position.set(0,.015,-.04);knee.add(kneeCap);
+  capsulePart(knee,.105,.36,pantsMat,-.22);
+  const shoe=new THREE.Group();shoe.position.set(0,-.46,-.085);knee.add(shoe);
+  const upperShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.14,.39),shoeMat);upperShoe.position.y=.02;upperShoe.castShadow=true;shoe.add(upperShoe);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.235,.045,.40),soleMat);sole.position.set(0,-.075,0);shoe.add(sole);
 }
 // Clothing details: jacket collar, zipper, seams, cuffs and realistic footwear.
 const jacketTrim=mat(0x1d405f),zipperMat=mat(0xc6cbd0,.42),denimSeam=mat(0x52677b),soleMat=mat(0x111820);
@@ -782,7 +792,17 @@ for(let step=0;step<substeps;step++){
 const groundY=poltavaGroundHeight(player.position.x);velocity.y-=20*dt;player.position.y+=velocity.y*dt;
 if(player.position.y<=groundY){player.position.y=groundY;velocity.y=0;grounded=true;}else grounded=false;
 const horizontalSpeed=Math.hypot(velocity.x,velocity.z);
-if(horizontalSpeed>.22){walkPhase+=dt*Math.min(13,horizontalSpeed*2.5);const swing=Math.sin(walkPhase)*Math.min(.65,horizontalSpeed*.14);legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.72;armPivots[1].rotation.x=swing*.72;}else{for(const limb of [...legPivots,...armPivots])limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);}
+if(horizontalSpeed>.22){
+  walkPhase+=dt*Math.min(15,horizontalSpeed*2.7);
+  const swing=Math.sin(walkPhase)*Math.min(.72,horizontalSpeed*.15);
+  legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;
+  armPivots[0].rotation.x=-swing*.68;armPivots[1].rotation.x=swing*.68;
+  kneePivots[0].rotation.x=Math.max(0,-swing)*.9;kneePivots[1].rotation.x=Math.max(0,swing)*.9;
+  elbowPivots[0].rotation.x=-.12+Math.abs(swing)*.18;elbowPivots[1].rotation.x=-.12+Math.abs(swing)*.18;
+  player.position.y=groundY+Math.abs(Math.sin(walkPhase*2))*.035;
+}else{
+  for(const limb of [...legPivots,...armPivots,...kneePivots,...elbowPivots])limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);
+}
 const cameraTarget=new THREE.Vector3(player.position.x+Math.sin(yaw)*cameraDistance*Math.cos(pitch),player.position.y+1.35+cameraDistance*Math.sin(pitch),player.position.z+Math.cos(yaw)*cameraDistance*Math.cos(pitch));
 const cameraOrigin=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);
 const cameraDirection=new THREE.Vector3().subVectors(cameraTarget,cameraOrigin);
