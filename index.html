@@ -628,7 +628,7 @@ for(const side of [-1,1]){
   capsulePart(knee,.105,.36,pantsMat,-.22);
   const shoe=new THREE.Group();shoe.position.set(0,-.46,-.085);knee.add(shoe);
   const upperShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.14,.39),shoeMat);upperShoe.position.y=.02;upperShoe.castShadow=true;shoe.add(upperShoe);
-  const sole=new THREE.Mesh(new THREE.BoxGeometry(.235,.045,.40),soleMat);sole.position.set(0,-.075,0);shoe.add(sole);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.235,.045,.40),shoeMat);sole.position.set(0,-.075,0);shoe.add(sole);
 }
 // Clothing details: jacket collar, zipper, seams, cuffs and realistic footwear.
 const jacketTrim=mat(0x1d405f),zipperMat=mat(0xc6cbd0,.42),denimSeam=mat(0x52677b),soleMat=mat(0x111820);
@@ -799,7 +799,7 @@ if(horizontalSpeed>.22){
   armPivots[0].rotation.x=-swing*.68;armPivots[1].rotation.x=swing*.68;
   kneePivots[0].rotation.x=Math.max(0,-swing)*.9;kneePivots[1].rotation.x=Math.max(0,swing)*.9;
   elbowPivots[0].rotation.x=-.12+Math.abs(swing)*.18;elbowPivots[1].rotation.x=-.12+Math.abs(swing)*.18;
-  player.position.y=groundY+Math.abs(Math.sin(walkPhase*2))*.035;
+  if(grounded)player.position.y=groundY+Math.abs(Math.sin(walkPhase*2))*.035;
 }else{
   for(const limb of [...legPivots,...armPivots,...kneePivots,...elbowPivots])limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,0,10,dt);
 }
