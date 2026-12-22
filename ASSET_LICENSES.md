@@ -25,3 +25,10 @@ The vehicle meshes are loaded with Three.js GLTFLoader. Android uses locally bun
 | Low-poly Character - Casual female walking static | Pedestrian near the central streets | GLB, 82 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-character-casual-female-walking-static-befaef7b |
 
 These models are placed only in the Android scene at their real approximate dimensions; the existing procedural geometry remains the fallback if a file fails to load. Each downloaded GLB is checked for the glTF 2.0 binary header and declared file length before APK packaging.
+
+| Low-poly City - Bus stop | City bus stop pole and timetable | GLB, CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-bus-stop-9362e786 |
+| Low-poly City - Traffic light | Traffic-controlled intersections | GLB, CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-traffic-light-94ebd054 |
+| Low-poly City - Tree | Park and street trees | GLB, CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-tree-80877d8e |
+| Low-poly City - Street lamp | Street lighting | GLB, CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-street-lamp-f1b98623 |
+| Studio apartment 30 m2, furnished | Player home interior: kitchen, bathroom, bed, sofa and dining area | GLB, listed 807 KB, CC0 | https://www.innerscene.com/tools/library/3d-parts/studio-apartment-30-m2-furnished-f79ca82c |
+| Bus shelter | Covered public-transport stop with seating and timetable | GLB, listed 2.1 MB, CC0 | https://www.innerscene.com/tools/library/3d-parts/bus-shelter-90077332 |
