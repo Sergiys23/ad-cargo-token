@@ -33,10 +33,53 @@ terrainGeometry.computeVertexNormals();
 const ground=new THREE.Mesh(terrainGeometry,mat(0x71856c));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
+const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null}};
+const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
+const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/';
+const localTextureRoot='./textures/';
+function loadPoltavaPbr(setName,slug){
+  const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+  const prefix=isAndroidAssetHost?localTextureRoot+slug+'/':remoteTextureRoot+slug+'/';
+  const files={diffuse:slug+'_diff_4k.jpg',normal:slug+'_nor_gl_4k.jpg',roughness:slug+'_rough_4k.jpg'};
+  for(const [key,file] of Object.entries(files)){
+    loader.load(prefix+file,texture=>{
+      texture.colorSpace=key==='diffuse'?THREE.SRGBColorSpace:THREE.NoColorSpace;
+      texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+      texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      pbrSets[setName][key]=texture;
+      applyPoltavaPbr();
+    },undefined,()=>console.warn('Texture unavailable:',prefix+file));
+  }
+}
+function pbrClone(source,repeatX,repeatY){
+  if(!source)return null;
+  const t=source.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(Math.max(1,repeatX),Math.max(1,repeatY));return t;
+}
+function applyPoltavaPbr(){
+  scene.traverse(mesh=>{
+    const type=mesh.userData.pbrType;if(!type||!mesh.isMesh)return;
+    const set=pbrSets[type];if(!set.diffuse)return;
+    const size=mesh.userData.pbrRepeat||[1,1],old=mesh.material;
+    const material=old.clone();
+    material.map=pbrClone(set.diffuse,size[0],size[1]);
+    material.normalMap=pbrClone(set.normal,size[0],size[1]);
+    material.roughnessMap=pbrClone(set.roughness,size[0],size[1]);
+    material.roughness=.96;material.metalness=0;material.needsUpdate=true;
+    mesh.material=material;
+  });
+}
+function tagPbr(mesh,type,repeatX=1,repeatY=1){mesh.userData.pbrType=type;mesh.userData.pbrRepeat=[repeatX,repeatY];return mesh;}
 function roadSegment(x1,z1,x2,z2,width=7,color=0x30383d){
-  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+  const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
   const r=box((x1+x2)/2,.04,(z1+z2)/2,width,.1,len,color);
-  r.rotation.y=Math.atan2(dx,dz);r.receiveShadow=true;return r;
+  r.rotation.y=angle;r.receiveShadow=true;tagPbr(r,'asphalt',width/5,len/5);
+  for(const side of [-1,1]){
+    const offset=side*(width/2+1.15),sx=Math.cos(angle)*offset,sz=-Math.sin(angle)*offset;
+    const walk=box((x1+x2)/2+sx,.085,(z1+z2)/2+sz,1.65,.12,len,0xb9b4a6);
+    walk.rotation.y=angle;walk.receiveShadow=true;tagPbr(walk,'cobblestone',1.4,len/2.4);
+  }
+  return r;
 }
 function cityLabel(text,x,y,z,scale=1){
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=180;
@@ -101,13 +144,13 @@ for(let i=0;i<8;i++){
   roadSegment(centerX+sx*17.5+sz*4.2,centerZ+sz*17.5-sx*4.2,centerX+sx*104+sz*4.2,centerZ+sz*104-sx*4.2,.55,0xaaa99a);
 }
 const ringRoad=new THREE.Mesh(new THREE.RingGeometry(13.1,17.6,120),mat(0x343c40));
-ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveShadow=true;scene.add(ringRoad);
+ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveShadow=true;tagPbr(ringRoad,'asphalt',8,8);scene.add(ringRoad);
 
 // Korpusnyi Garden: circular green space, cross-axes, formal beds and the central monument.
 const park=new THREE.Mesh(new THREE.CylinderGeometry(12.9,12.9,.18,96),mat(0x527a4d));
 park.position.set(0,.12,0);park.receiveShadow=true;scene.add(park);
 for(const angle of [Math.PI/4,-Math.PI/4]){
-  const path=box(0,.25,0,1.65,.05,22,0xc7c0a5);path.rotation.y=angle;
+  const path=box(0,.25,0,1.65,.05,22,0xc7c0a5);path.rotation.y=angle;tagPbr(path,'cobblestone',1.5,3);
 }
 for(let i=0;i<24;i++){
   const a=i*Math.PI*2/24,x=Math.sin(a)*9.7,z=Math.cos(a)*9.7;
@@ -205,6 +248,8 @@ function makeCar(x,z,color,speed){
   car.position.set(x,0,z);scene.add(car);traffic.push({group:car,speed});
 }
 makeCar(-35,-1.5,0x477da5,3.1);makeCar(3,1.5,0xc6c9ce,4.2);makeCar(39,-1.5,0xb66d53,2.6);
+loadPoltavaPbr('asphalt','asphalt_03');
+loadPoltavaPbr('cobblestone','cobblestone_01');
 
 // Player
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x315f8a));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd6aa86));head.position.y=1.85;player.add(head);scene.add(player);player.position.set(26,0,37);
