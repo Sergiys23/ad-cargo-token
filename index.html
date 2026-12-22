@@ -35,16 +35,6 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
 const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
-const footstepSets={concrete:[],grass:[],carpet:[]};
-if(isAndroidAssetHost){
-  for(const surface of Object.keys(footstepSets)){
-    for(let i=0;i<5;i++){
-      const index=String(i).padStart(3,'0');
-      const sound=new Audio('./audio/footstep_'+surface+'_'+index+'.ogg');
-      sound.preload='auto';sound.volume=.28;footstepSets[surface].push(sound);
-    }
-  }
-}
 let soundEnabled=false,footstepCooldown=0,audioContext=null,ambientNodes=null,birdTimer=null;
 const soundButton=document.querySelector('#soundToggle');
 function makeNoiseBuffer(ctx,seconds=4){
@@ -118,16 +108,37 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden)audioContext.suspend().catch(()=>{});
   else if(soundEnabled)audioContext.resume().catch(()=>{});
 });
+function playProceduralFootstep(surface){
+  if(!soundEnabled||!audioContext||document.hidden)return;
+  const ctx=audioContext,now=ctx.currentTime;
+  const profiles={
+    concrete:{filter:'highpass',frequency:720,noise:.10,duration:.11,pitch:105,thump:.045},
+    grass:{filter:'bandpass',frequency:540,noise:.065,duration:.17,pitch:72,thump:.026},
+    carpet:{filter:'lowpass',frequency:420,noise:.035,duration:.09,pitch:58,thump:.018}
+  };
+  const p=profiles[surface]||profiles.concrete;
+  const noise=ctx.createBufferSource();noise.buffer=makeNoiseBuffer(ctx,p.duration);
+  const filter=ctx.createBiquadFilter();filter.type=p.filter;filter.frequency.value=p.frequency;filter.Q.value=.7;
+  const noiseGain=ctx.createGain();noiseGain.gain.setValueAtTime(.0001,now);
+  noiseGain.gain.exponentialRampToValueAtTime(p.noise,now+.009);
+  noiseGain.gain.exponentialRampToValueAtTime(.0001,now+p.duration);
+  noise.connect(filter).connect(noiseGain).connect(ambientNodes.master);
+  noise.start(now);noise.stop(now+p.duration+.01);
+  const thump=ctx.createOscillator(),thumpGain=ctx.createGain();
+  thump.type='sine';thump.frequency.setValueAtTime(p.pitch,now);
+  thump.frequency.exponentialRampToValueAtTime(p.pitch*.62,now+.085);
+  thumpGain.gain.setValueAtTime(.0001,now);
+  thumpGain.gain.exponentialRampToValueAtTime(p.thump,now+.006);
+  thumpGain.gain.exponentialRampToValueAtTime(.0001,now+.105);
+  thump.connect(thumpGain).connect(ambientNodes.master);
+  thump.start(now);thump.stop(now+.12);
+}
 function playFootstep(){
-  if(!soundEnabled||!isAndroidAssetHost)return;
+  if(!soundEnabled||!audioContext||!ambientNodes)return;
   const inPark=Math.hypot(player.position.x,player.position.z)<14;
   const atHome=Math.hypot(player.position.x-26,player.position.z-37)<12;
-  const set=footstepSets[atHome?'carpet':inPark?'grass':'concrete'];
-  if(!set.length)return;
-  const sample=set[Math.floor(Math.random()*set.length)];
-  sample.currentTime=0;sample.play().catch(()=>{});
-}
-const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/';
+  playProceduralFootstep(atHome?'carpet':inPark?'grass':'concrete');
+}const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/';
 const localTextureRoot='./textures/';
 function loadPoltavaPbr(setName,slug){
   const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
