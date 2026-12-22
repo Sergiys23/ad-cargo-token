@@ -16,3 +16,12 @@ CC0 1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/
 | Low-poly City - Bus | Moving city bus traffic | GLB, 56 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-bus-49c04273 |
 
 The vehicle meshes are loaded with Three.js GLTFLoader. Android uses locally bundled GLB models; procedural vehicles remain as a fallback if a model fails to load. The GLTFLoader build is pinned to Three.js 0.160.0 and patched to resolve the bundled local Three.js module.
+
+| Low-poly City - Bench | Korpusnyi Garden seating | GLB, 20 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-bench-5709bcd8 |
+| Low-poly City - Hydrant | Street-side fire hydrants | GLB, 18 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-hydrant-f8c0a817 |
+| Low-poly City - Bin | Public waste bins | GLB, 9 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-bin-12f8624d |
+| Low-poly City - Apartment building low | Residential district building | GLB, 20 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-apartment-building-low-24631848 |
+| Low-poly City - Office building low | Office district building | GLB, 22 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-city-office-building-low-fdbb611c |
+| Low-poly Character - Casual female walking static | Pedestrian near the central streets | GLB, 82 KB source listing | CC0 | https://www.innerscene.com/tools/library/3d-parts/low-poly-character-casual-female-walking-static-befaef7b |
+
+These models are placed only in the Android scene at their real approximate dimensions; the existing procedural geometry remains the fallback if a file fails to load. Each downloaded GLB is checked for the glTF 2.0 binary header and declared file length before APK packaging.
