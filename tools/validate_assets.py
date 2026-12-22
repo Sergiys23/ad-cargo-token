@@ -75,7 +75,7 @@ if "document.addEventListener('pointerdown',cameraPointerDown,{capture:true,pass
 if "sprintMode" not in html or 'id="sprint"' not in html:
     print("Mobile sprint control is missing")
     sys.exit(1)
-if "getScaledVector(cameraDirection,safeDistance)" not in html:
+if "addScaledVector(cameraDirection,safeDistance)" not in html:
     print("Camera obstacle avoidance is missing")
     sys.exit(1)
 
