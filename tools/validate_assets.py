@@ -45,8 +45,8 @@ if not asset_script.is_file() or not license_doc.is_file():
     print("Licensed asset pipeline or license register is missing")
     sys.exit(1)
 asset_script_text = asset_script.read_text(encoding="utf-8")
-if "footstep_'+surface+'_'+index+'.ogg'" not in html:
-    print("Android scene is missing dynamic surface-footstep playback")
+if "playProceduralFootstep" not in html:
+    print("Procedural surface footsteps are missing")
     sys.exit(1)
 if "startProceduralAmbience" not in html or "AudioContext" not in html:
     print("Offline procedural ambience is missing")
@@ -76,7 +76,6 @@ for required_asset in (
     "bus-shelter",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
-    "footstep_",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
