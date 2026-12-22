@@ -36,3 +36,7 @@
 ## Взаємне розташування за географічними координатами
 
 The first scene placed Ivanova Hora due north of the Round Square. This was corrected after checking published coordinates: the Round Square is listed at approximately 49.5907 N, 34.5501 E, while the White Arbor is at approximately 49.58152 N, 34.56957 E. The White Arbor is therefore southeast of the Round Square, by roughly 1.4 km east and 1.0 km south in straight-line components. The in-game landmarks now follow this relative orientation; road distances are still compressed for playable scale. Sources: https://travels.in.ua/en-US/object/554/corps-garden-round-square and https://mapcarta.com/W165189776.
+
+## Низинні райони: Поділ і Левада
+
+За матеріалами міської ради, західна частина Полтави лежить на вищому вододільному плато, а Поділ, Левада та Дублянщина розташовані нижче, на заплаві й першій терасі Ворскли. Ігрова карта тепер має окремі низинні квартали Подолу й Левади на схід від історичного плато, житлову забудову, з'єднувальні вулиці та продовжений діапазон руху персонажа. Дорожні сегменти розбиті на короткі частини й повторюють перепад висот замість зависати рівною площиною над схилом. Джерело: https://www.rada-poltava.gov.ua/city/geographic-information-about-the-city-of-poltava.
