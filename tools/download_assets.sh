@@ -7,6 +7,7 @@ mkdir -p "$ROOT/asphalt_03" "$ROOT/cobblestone_01"
 
 download_set() {
   local slug="$1"
+  mkdir -p "$ROOT/$slug"
   for suffix in diff nor_gl rough; do
     local file="${slug}_${suffix}_2k.jpg"
     curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
