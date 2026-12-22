@@ -1,0 +1,21 @@
+name: Validate Urban Life 3D
+
+on:
+  push:
+    branches: [urban-life-3d]
+  pull_request:
+    branches: [urban-life-3d]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate project assets and JavaScript
+        run: python tools/validate_assets.py
