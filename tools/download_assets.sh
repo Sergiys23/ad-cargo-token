@@ -18,6 +18,9 @@ download_set() {
 
 download_set asphalt_03
 download_set cobblestone_01
+download_set brick_wall_006
+download_set concrete
+download_set clay_roof_tiles_02
 
 (
   cd app/src/main/assets
