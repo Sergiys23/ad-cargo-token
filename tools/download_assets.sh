@@ -122,3 +122,52 @@ PY
 )
 ls -lh app/src/main/assets/models app/src/main/assets/GLTFLoader.js
 echo "CC0 vehicle models and local GLTF loader: OK"
+echo "Downloading CC0 Poltava ambience and Kenney footsteps..."
+mkdir -p app/src/main/assets/audio
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
+  "https://audio.sfxjar.com/audio/0608.mp3" --output app/src/main/assets/audio/street-and-roads.mp3
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
+  "https://audio.sfxjar.com/audio/2457.mp3" --output app/src/main/assets/audio/city-garden.mp3
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
+  "https://audio.sfxjar.com/audio/2762.mp3" --output app/src/main/assets/audio/city-centre.mp3
+test -s app/src/main/assets/audio/street-and-roads.mp3
+test -s app/src/main/assets/audio/city-garden.mp3
+test -s app/src/main/assets/audio/city-centre.mp3
+
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 240 \
+  "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip" \
+  --output /tmp/kenney-impact-sounds.zip
+mkdir -p /tmp/kenney-impact-sounds
+unzip -q -o /tmp/kenney-impact-sounds.zip -d /tmp/kenney-impact-sounds
+for surface in concrete grass carpet; do
+  for index in 000 001 002 003 004; do
+    file="footstep_${surface}_${index}.ogg"
+    source="$(find /tmp/kenney-impact-sounds -type f -name "$file" -print -quit)"
+    if [[ -z "$source" ]]; then
+      echo "Missing licensed footstep sound: $file" >&2
+      exit 1
+    fi
+    cp "$source" "app/src/main/assets/audio/$file"
+  done
+done
+python3 - <<'PY'
+from pathlib import Path
+audio = Path("app/src/main/assets/audio")
+for filename in ("street-and-roads.mp3", "city-garden.mp3", "city-centre.mp3"):
+    path = audio / filename
+    head = path.read_bytes()[:4]
+    if not path.is_file() or path.stat().st_size < 10_000:
+        raise SystemExit(f"Audio file missing or implausibly small: {filename}")
+    if not (head[:3] == b"ID3" or head[0] == 0xFF):
+        raise SystemExit(f"MP3 signature not recognized: {filename} ({head!r})")
+    print(f"Validated {filename}: {path.stat().st_size} bytes")
+for path in audio.glob("footstep_*.ogg"):
+    if path.stat().st_size < 1000:
+        raise SystemExit(f"Footstep sample too small: {path.name}")
+print(f"Validated {len(list(audio.glob('footstep_*.ogg')))} CC0 footsteps")
+PY
+(
+  cd app/src/main/assets
+  find audio -type f -print0 | sort -z | xargs -0 sha256sum >> ASSET_SHA256SUMS.txt
+)
+echo "CC0 ambience loops and surface footsteps: OK"
