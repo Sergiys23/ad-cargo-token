@@ -45,7 +45,22 @@ if not asset_script.is_file() or not license_doc.is_file():
     print("Licensed asset pipeline or license register is missing")
     sys.exit(1)
 asset_script_text = asset_script.read_text(encoding="utf-8")
-for required_asset in ("asphalt_03", "cobblestone_01", "_2k.jpg", "sha256sum", "low-poly-city-car", "low-poly-city-bus", "GLTFLoader.js", "ASSET_SHA256SUMS.txt"):
+for required_asset in (
+    "asphalt_03",
+    "cobblestone_01",
+    "_2k.jpg",
+    "sha256sum",
+    "low-poly-city-car",
+    "low-poly-city-bus",
+    "low-poly-city-bench",
+    "low-poly-city-hydrant",
+    "low-poly-city-bin",
+    "low-poly-city-apartment-building-low",
+    "low-poly-city-office-building-low",
+    "low-poly-character-casual-female-walking-static",
+    "GLTFLoader.js",
+    "ASSET_SHA256SUMS.txt",
+):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
         sys.exit(1)
