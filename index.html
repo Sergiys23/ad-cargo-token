@@ -197,17 +197,16 @@ cityLabel('КРУГЛА ПЛОЩА',0,14,0,1.1);
 cityLabel('КОРПУСНИЙ САД',0,4,5.4,.65);
 cityLabel('МОНУМЕНТ СЛАВИ',0,9,1.8,.58);
 
-// Sobornosti Street connects the provincial Round Square with the historic fortress on Ivanova Hora.
-roadSegment(0,-17,0,-34,8,0x343a40);
-roadSegment(-5.3,-17,-5.3,-34,.6,0xb1aa98);roadSegment(5.3,-17,5.3,-34,.6,0xb1aa98);
-cityLabel('ВУЛИЦЯ СОБОРНОСТІ',0,5,-22,.75);
+// Sobornosti Street links the Round Square southeast toward Soborna Square and Ivanova Hora.
+roadSegment(0,-17,40,-29,8,0x343a40);
+cityLabel('ВУЛИЦЯ СОБОРНОСТІ',19,5,-25,.75);
 
-// Ivanova Hora and the White Rotunda, set on the raised historic plateau.
+// Ivanova Hora and the White Rotunda stand southeast of the Round Square, above the Vorskla valley.
 const hill=new THREE.Mesh(new THREE.CylinderGeometry(17,24,7,48),mat(0x84906b));
-hill.position.set(0,3.45,-43);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);
+hill.position.set(40,3.45,-31);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);
 const hillWalk=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.18,48),mat(0xb9b49e));
-hillWalk.position.set(0,7.05,-43);scene.add(hillWalk);
-const rotunda=new THREE.Group();rotunda.position.set(0,7.15,-43);scene.add(rotunda);
+hillWalk.position.set(40,7.05,-31);scene.add(hillWalk);
+const rotunda=new THREE.Group();rotunda.position.set(44,7.15,-30);scene.add(rotunda);
 const rotundaBase=new THREE.Mesh(new THREE.BoxGeometry(11,.35,7),mat(0xe7e2d5));rotundaBase.position.y=.25;rotunda.add(rotundaBase);
 const rotundaPoints=[];
 for(let i=0;i<8;i++){
@@ -221,13 +220,13 @@ for(let i=0;i<rotundaPoints.length-1;i++){
   const beam=new THREE.Mesh(new THREE.BoxGeometry(.72,.7,len+.35),mat(0xf0eee4));
   beam.position.set((p1.x+p2.x)/2,8.95,(p1.z+p2.z)/2);beam.rotation.y=Math.atan2(dx,dz);rotunda.add(beam);
 }
-cityLabel('БІЛА АЛЬТАНКА',0,19,-43,1);
-const cathedral=box(-10,7,-39,9,10,8,0xe7dfcd);
-const cathedralDome=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,12),mat(0xceb66d));cathedralDome.scale.y=1.35;cathedralDome.position.set(-10,18,-39);cathedralDome.castShadow=true;scene.add(cathedralDome);
-const domeCross=box(-10,21,-39,.12,2,.12,0xd5bd6f);
-cityLabel('ІВАНОВА ГОРА',-9,22,-32,.8);
-classicBuilding(10,-37,-Math.PI/2,12,8,8,0xb6a98f);
-classicBuilding(16,-48,-Math.PI/2,10,7,8,0xc2b7a4);
+cityLabel('БІЛА АЛЬТАНКА',44,19,-30,1);
+const cathedral=box(32,7,-27,9,10,8,0xe7dfcd);
+const cathedralDome=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,12),mat(0xceb66d));cathedralDome.scale.y=1.35;cathedralDome.position.set(32,18,-27);cathedralDome.castShadow=true;scene.add(cathedralDome);
+const domeCross=box(32,21,-27,.12,2,.12,0xd5bd6f);
+cityLabel('ІВАНОВА ГОРА',31,22,-23,.8);
+classicBuilding(52,-19,-Math.PI/2,12,8,8,0xb6a98f);
+classicBuilding(57,-42,-Math.PI/2,10,7,8,0xc2b7a4);
 
 // Neighborhoods around the historical core: mixed low-rise streets and apartment blocks.
 const residentialColors=[0xaaa99f,0xb8a58f,0x909fa2,0xc0b6a5,0x8d9c91,0xb7b9b3];
