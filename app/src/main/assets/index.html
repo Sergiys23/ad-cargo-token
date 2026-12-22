@@ -8,12 +8,12 @@
 </style></head><body><div id="game"></div><div id="hud">
 <div class="top"><div class="panel"><div class="brand">URBAN LIFE <span style="color:#8cf0bb">3D</span></div><div id="clock" style="font-size:18px;font-weight:900">08:00</div><div id="weather" style="font-size:10px;color:#a8bacb">ПОЛТАВА · ЯСНО</div></div><div class="panel stats"><div class="stat">Енергія<div class="bar"><i id="energy"></i></div></div><div class="stat">Голод<div class="bar"><i id="hunger"></i></div></div><div class="stat">Настрій<div class="bar"><i id="mood"></i></div></div></div><div class="panel"><div style="font-size:10px;color:#9db4c8">БАЛАНС</div><div class="money" id="cash">₴ 2 500</div></div></div>
 <div class="panel mission" id="mission">Маршрут: дістанься Круглої площі</div><button class="sound-toggle" id="soundToggle" type="button">🔇 Звук</button><div class="minimap-wrap"><div class="minimap-title">ПОЛТАВА · МАПА</div><canvas id="miniMap" width="220" height="220"></canvas></div><div class="center"></div>
-<div class="hint">Джойстик — рух · свайп — огляд 360° · два пальці — масштаб · кнопка — стрибок</div>
+<div class="hint">Джойстик — рух · свайп по екрану — огляд 360° · два пальці — масштаб · 🏃 біг · ⬆ стрибок</div>
 <div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">◎ Взаємодія</button><button class="act" id="work">💼 Робота</button><button class="act" id="eat">🍔 Перекус</button><button class="act" id="rest">🛏 Відпочити</button><button class="act" id="save">💾 Зберегти</button><button class="act jump" id="jump">⬆ Стрибок</button><button class="act" id="sprint" aria-pressed="false">🏃 Біг: ВИМК</button></div></div>
 <div class="toast" id="toast"></div></div>
 <script type="module">
 import * as THREE from './three.module.js';
-const root=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4dc);scene.fog=new THREE.Fog(0x9bc4dc,38,115);
+const root=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4dc);scene.fog=new THREE.Fog(0x9bc4dc,58,190);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f4ff,0x63735c,2));const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
@@ -644,7 +644,7 @@ const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.075,.32),mat(0x3a3028));bel
 const buckle=new THREE.Mesh(new THREE.BoxGeometry(.09,.065,.025),zipperMat);buckle.position.set(0,.78,-.17);player.add(buckle);
 const backpack=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.18),mat(0x6a5943));backpack.position.set(0,1.22,.28);backpack.castShadow=true;player.add(backpack);
 scene.add(player);player.position.set(26,poltavaGroundHeight(26),37);
-let yaw=0,pitch=.48,cameraDistance=10,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},sprintMode=false,cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
+let yaw=0,pitch=.48,cameraDistance=13,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},sprintMode=false,cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
 const key={};addEventListener('keydown',e=>key[e.key.toLowerCase()]=true);addEventListener('keyup',e=>key[e.key.toLowerCase()]=false);
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;
 function joyMove(e){const r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,44/(len||1));move.x=dx*k/44;move.y=dy*k/44;stick.style.transform='translate('+move.x*34+'px,'+move.y*34+'px)'}
