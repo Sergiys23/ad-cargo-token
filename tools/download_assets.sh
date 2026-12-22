@@ -156,3 +156,73 @@ PY
   find audio -type f -print0 | sort -z | xargs -0 sha256sum >> ASSET_SHA256SUMS.txt
 )
 echo "CC0 surface footsteps: OK"
+echo "Downloading curated 207-model CC0 city kit subset..."
+mkdir -p app/src/main/assets/models/poltava
+while IFS= read -r source_path; do
+  [[ -z "$source_path" ]] && continue
+  destination="app/src/main/assets/models/poltava/${source_path#models/}"
+  mkdir -p "$(dirname "$destination")"
+  curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+    "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/$source_path" \
+    --output "$destination"
+  test -s "$destination"
+done <<'POLTAVA_MODELS'
+models/comercial/feira_livre.glb
+models/comercial/hotel.glb
+models/comercial/loja_esquina.glb
+models/comercial/mercado.glb
+models/comercial/posto_combustivel.glb
+models/comercial/restaurante.glb
+models/mobiliario/banco_praca.glb
+models/mobiliario/lixeira.glb
+models/mobiliario/lixeira_seletiva.glb
+models/mobiliario/ponto_onibus.glb
+models/mobiliario/placa_pare.glb
+models/mobiliario/poste_luz.glb
+models/mobiliario/semaforo.glb
+models/mobiliario/semaforo_pedestre.glb
+models/publicos/escola.glb
+models/publicos/hospital.glb
+models/publicos/igreja_matriz.glb
+models/publicos/museu.glb
+models/publicos/prefeitura.glb
+models/publicos/biblioteca.glb
+models/residencial/casa_media.glb
+models/residencial/casa_sobrado.glb
+models/residencial/casas_geminadas.glb
+models/residencial/conjunto_habitacional.glb
+models/residencial/predio_alto.glb
+models/residencial/predio_apartamentos_regular.glb
+models/ruas/asfalto_faixa_pedestre.glb
+models/ruas/ciclovia.glb
+models/ruas/ponte.glb
+models/ruas/avenida_canteiro.glb
+models/parques/parque_linear.glb
+models/parques/ecoparque.glb
+models/veiculos/ambulancia.glb
+models/veiculos/caminhao_lixo.glb
+models/veiculos/taxi.glb
+models/veiculos/onibus.glb
+POLTAVA_MODELS
+python3 - <<'PY'
+from pathlib import Path
+root = Path("app/src/main/assets/models/poltava")
+files = sorted(root.rglob("*.glb"))
+if len(files) != 36:
+    raise SystemExit(f"Expected 36 Poltava kit models, found {len(files)}")
+total = 0
+for path in files:
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    size = path.stat().st_size
+    if len(header) != 12 or header[:4] != b"glTF" or int.from_bytes(header[4:8], "little") != 2 or int.from_bytes(header[8:12], "little") != size:
+        raise SystemExit(f"Invalid GLB file: {path}")
+    total += size
+    print(f"Validated {path.relative_to(root)}: {size} bytes")
+print(f"Poltava CC0 city kit: {len(files)} models, {total} bytes")
+PY
+(
+  cd app/src/main/assets
+  find models/poltava -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum >> ASSET_SHA256SUMS.txt
+)
+echo "Curated Poltava city kit: OK"
