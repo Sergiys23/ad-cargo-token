@@ -134,7 +134,7 @@ for slug in ("plastered_wall", "wood_planks", "leafy_grass", "pavement_02", "gra
 
 if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
     asset_root = ROOT / "app/src/main/assets"
-    model_refs = set(re.findall(r"loadLocal(?:CityProps|VehicleModel)\('([^']+)'", html))
+    model_refs = {name for name in re.findall(r"loadLocal(?:CityProps|VehicleModel)\('([^']+)'", html) if not name.endswith("/")}
     missing_models = [name for name in sorted(model_refs) if not (asset_root / "models" / f"{name}.glb").is_file()]
     if missing_models:
         print("Referenced GLB assets are missing:", ", ".join(missing_models))
