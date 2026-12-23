@@ -13,10 +13,6 @@ SPARSE = [
     "props/kenney-city-kit-roads/Models/GLB format",
     "environment/vegetation/polypizza-stylized-nature-gltf",
     "environment/skyboxes/polyhaven-hdri",
-    "README.md",
-    "buildings/kenney-city-kit-suburban/License.txt",
-    "buildings/kenney-modular-buildings/License.txt",
-    "props/kenney-city-kit-roads/License.txt",
 ]
 def git(*args):
     subprocess.run(["git", "-C", str(TMP), *args], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -59,7 +55,7 @@ if len(results)<280:
     raise SystemExit(f"Expected >=280 pinned GLB models, found {len(results)}")
 license_entries=[]
 for rel in ("README.md","buildings/kenney-city-kit-suburban/License.txt","buildings/kenney-modular-buildings/License.txt","props/kenney-city-kit-roads/License.txt"):
-    data=(TMP/rel).read_bytes()
+    data=subprocess.check_output(["git","-C",str(TMP),"show",f"{REV}:{rel}"])
     target=OUT/"licenses"/rel.replace("/","-")
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_bytes(data)
