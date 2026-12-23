@@ -7,13 +7,14 @@ android {
     namespace = "com.urbanlife3d"
     compileSdk = 35
 
+    androidResources {
+        noCompress += listOf("glb", "jpg", "hdr", "js", "webmanifest")
+    }
+
     defaultConfig {
         applicationId = "com.urbanlife3d"
         minSdk = 23
         targetSdk = 35
-    androidResources {
-        noCompress += listOf("glb", "jpg", "hdr", "js", "webmanifest")
-    }
         versionCode = 1
         versionName = "0.1.0"
     }
