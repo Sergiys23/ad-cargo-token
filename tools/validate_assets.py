@@ -32,10 +32,12 @@ if not android_html_path.is_file():
 android_html = android_html_path.read_text(encoding="utf-8")
 cdn_import = "import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';"
 local_import = "import * as THREE from './three.module.js';"
+cdn_rgbe_import = "import { RGBELoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js';"
+local_rgbe_import = "import { RGBELoader } from './RGBELoader.js';"
 if html.count(cdn_import) != 1 or local_import in html:
     print("Browser demo must use the CDN Three.js import")
     sys.exit(1)
-expected_android_html = html.replace(cdn_import, local_import, 1)
+expected_android_html = html.replace(cdn_import, local_import, 1).replace(cdn_rgbe_import, local_rgbe_import, 1)
 if android_html != expected_android_html:
     print("Android game HTML must match the browser scene and use the local Three.js bundle")
     sys.exit(1)
@@ -104,6 +106,9 @@ for required_asset in (
     "LICENSE-CC0-1.0.txt",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
+    "RGBELoader.js",
+    "urban_street_01_2k.hdr",
+    "kloppenheim_02_puresky_2k.hdr",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
@@ -141,6 +146,10 @@ if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
     if len(catalog) != 207:
         print(f"Expected 207 city kit models, found {len(catalog)}")
         sys.exit(1)
+    hdri_manifest_path = asset_root / "hdr/hdri-manifest.json"
+    if not hdri_manifest_path.is_file() or len(list((asset_root / "hdr").glob("*.hdr"))) != 4:
+        print("Four licensed HDR environments are required")
+        sys.exit(1)
     extra_manifest_path = asset_root / "models/extras/asset-manifest.json"
     if not extra_manifest_path.is_file():
         print("Extended CC0 model manifest is missing")
@@ -175,7 +184,7 @@ for landmark in ("КРУГЛА ПЛОЩА", "КОРПУСНИЙ САД", "БІЛ
     if landmark not in html:
         print(f"Missing Poltava landmark: {landmark}")
         sys.exit(1)
-if local_import not in android_html:
+if local_import not in android_html or local_rgbe_import not in android_html:
     print("Three.js must be loaded from the local Android asset bundle")
     sys.exit(1)
 match = re.search(r'<script\s+type="module">([\s\S]*?)</script>', html)
