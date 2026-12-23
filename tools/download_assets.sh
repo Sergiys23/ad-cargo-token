@@ -27,81 +27,71 @@ download_set clay_roof_tiles_02
   cd app/src/main/assets
   find textures -type f -name '*.jpg' -print0 | sort -z | xargs -0 sha256sum > ASSET_SHA256SUMS.txt
 )
-echo "Downloading CC0 vehicle models and loader..."
-mkdir -p app/src/main/assets/models
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-car-6f062e21/download" \
-  --output app/src/main/assets/models/low-poly-city-car.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-bus-49c04273/download" \
-  --output app/src/main/assets/models/low-poly-city-bus.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-bench-5709bcd8/download" \
-  --output app/src/main/assets/models/low-poly-city-bench.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-hydrant-f8c0a817/download" \
-  --output app/src/main/assets/models/low-poly-city-hydrant.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-bin-12f8624d/download" \
-  --output app/src/main/assets/models/low-poly-city-bin.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-apartment-building-low-24631848/download" \
-  --output app/src/main/assets/models/low-poly-city-apartment-building-low.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-office-building-low-fdbb611c/download" \
-  --output app/src/main/assets/models/low-poly-city-office-building-low.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-character-casual-female-walking-static-befaef7b/download" \
-  --output app/src/main/assets/models/low-poly-character-casual-female-walking-static.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-bus-stop-9362e786/download" \
-  --output app/src/main/assets/models/low-poly-city-bus-stop.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-traffic-light-94ebd054/download" \
-  --output app/src/main/assets/models/low-poly-city-traffic-light.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-tree-80877d8e/download" \
-  --output app/src/main/assets/models/low-poly-city-tree.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/low-poly-city-street-lamp-f1b98623/download" \
-  --output app/src/main/assets/models/low-poly-city-street-lamp.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/studio-apartment-30-m2-furnished-f79ca82c/download" \
-  --output app/src/main/assets/models/studio-apartment-30-m2-furnished.glb
-curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
-  "https://www.innerscene.com/api/library/bus-shelter-90077332/download" \
-  --output app/src/main/assets/models/bus-shelter.glb
-test -s app/src/main/assets/models/low-poly-city-car.glb
-test -s app/src/main/assets/models/low-poly-city-bus.glb
+echo "Downloading pinned CC0 Poltava city kit (207 models)..."
+CITY_KIT_COMMIT="4545073dfe82620e6ebaf4173121d79f39f48e3f"
+CITY_KIT_ZIP="/tmp/kit-cidade-lowpoly.zip"
+curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 300 \
+  "https://github.com/kayquer/kit-cidade-lowpoly/archive/${CITY_KIT_COMMIT}.zip" \
+  --output "$CITY_KIT_ZIP"
+rm -rf /tmp/kit-cidade-lowpoly
+mkdir -p /tmp/kit-cidade-lowpoly app/src/main/assets/models/poltava
+unzip -q "$CITY_KIT_ZIP" -d /tmp/kit-cidade-lowpoly
+CITY_ROOT="$(find /tmp/kit-cidade-lowpoly -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+test -n "$CITY_ROOT"
+test -f "$CITY_ROOT/LICENSE"
+test -f "$CITY_ROOT/models/catalogo.json"
+cp -a "$CITY_ROOT/models/." app/src/main/assets/models/poltava/
+cp "$CITY_ROOT/LICENSE" app/src/main/assets/models/poltava/LICENSE-CC0-1.0.txt
 python3 - <<'PY'
+import json
 from pathlib import Path
-for filename in (
-    "low-poly-city-car.glb",
-    "low-poly-city-bus.glb",
-    "low-poly-city-bench.glb",
-    "low-poly-city-hydrant.glb",
-    "low-poly-city-bin.glb",
-    "low-poly-city-apartment-building-low.glb",
-    "low-poly-city-office-building-low.glb",
-    "low-poly-character-casual-female-walking-static.glb",
-    "low-poly-city-bus-stop.glb",
-    "low-poly-city-traffic-light.glb",
-    "low-poly-city-tree.glb",
-    "low-poly-city-street-lamp.glb",
-    "studio-apartment-30-m2-furnished.glb",
-    "bus-shelter.glb",
-):
-    path = Path("app/src/main/assets/models") / filename
+root = Path("app/src/main/assets/models/poltava")
+catalog = json.loads((root / "catalogo.json").read_text(encoding="utf-8"))
+models = [root / (key + ".glb") for key in catalog]
+missing = [str(path) for path in models if not path.is_file()]
+if missing:
+    raise SystemExit("Missing city-kit models: " + ", ".join(missing[:12]))
+invalid = []
+total = 0
+for path in models:
+    size = path.stat().st_size
+    total += size
     with path.open("rb") as stream:
         header = stream.read(12)
     if len(header) != 12 or header[:4] != b"glTF":
-        raise SystemExit(f"Invalid GLB header: {filename}")
+        invalid.append(str(path))
+        continue
     version = int.from_bytes(header[4:8], "little")
-    declared_size = int.from_bytes(header[8:12], "little")
-    if version != 2 or declared_size != path.stat().st_size:
-        raise SystemExit(f"Invalid GLB version/length: {filename}")
-    print(f"Validated {filename}: glTF {version}, {declared_size} bytes")
+    declared = int.from_bytes(header[8:12], "little")
+    if version != 2 or declared != size:
+        invalid.append(str(path))
+if invalid:
+    raise SystemExit("Invalid GLB files: " + ", ".join(invalid[:12]))
+print(f"Validated {len(models)} pinned CC0 city models, {total} bytes")
 PY
+
+echo "Downloading licensed 2K PBR surface library..."
+download_pbr_2k() {
+  local slug="$1"
+  local dir="app/src/main/assets/textures/$slug"
+  mkdir -p "$dir"
+  for suffix in diff nor_gl rough; do
+    local file="${slug}_${suffix}_2k.jpg"
+    curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/$slug/$file" \
+      --output "$dir/$file"
+    test -s "$dir/$file"
+  done
+}
+download_pbr_2k plastered_wall
+download_pbr_2k wood_planks
+download_pbr_2k leafy_grass
+download_pbr_2k pavement_02
+download_pbr_2k gravel
+(
+  cd app/src/main/assets
+  find textures models/poltava -type f \( -name '*.jpg' -o -name '*.glb' -o -name 'catalogo.json' -o -name 'LICENSE-CC0-1.0.txt' \) -print0 | sort -z | xargs -0 sha256sum > ASSET_SHA256SUMS.txt
+)
 curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 180 \
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" \
   --output app/src/main/assets/GLTFLoader.js
@@ -118,9 +108,7 @@ if "from './three.module.js';" not in s:
 PY
 (
   cd app/src/main/assets
-  find models -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum >> ASSET_SHA256SUMS.txt
   sha256sum GLTFLoader.js >> ASSET_SHA256SUMS.txt
 )
-ls -lh app/src/main/assets/models app/src/main/assets/GLTFLoader.js
-echo "CC0 vehicle models and local GLTF loader: OK"
-echo "Offline ambience and surface footsteps are generated by Web Audio."
+echo "Pinned CC0 city kit, 207 GLB models, 10 PBR materials and local GLTF loader: OK"
+echo "All downloaded scene assets are bundled for offline use."
