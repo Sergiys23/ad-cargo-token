@@ -159,7 +159,7 @@ if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
     if extra_manifest.get("model_count", 0) < 280:
         print("Extended CC0 model library is incomplete")
         sys.exit(1)
-    extra_refs = set(re.findall(r"loadLocalCityProps\('(extras/[^']+)'", html))
+    extra_refs = {name for name in re.findall(r"loadLocalCityProps\('(extras/[^']+)'", html) if not name.endswith("/")}
     missing_extra = [name for name in sorted(extra_refs) if not (asset_root / "models" / f"{name}.glb").is_file()]
     if missing_extra:
         print("Referenced extended GLB assets are missing:", ", ".join(missing_extra))
