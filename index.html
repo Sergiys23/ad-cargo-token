@@ -286,6 +286,8 @@ for(let i=0;i<14;i++){
   ripple.position.set(72+(i%3)*9,-9.05,-88+i*13);ripple.rotation.y=(i%2)*.08;scene.add(ripple);
 }
 roadSegment(44,-105,44,105,1.2,0x8c8f80); // edge path above the valley
+roadStrip(66,-94,66,94,2.2,.08,0x8b846e,'gravel');
+roadStrip(69,-20,69,20,2.0,.10,0x76563c,'wood');
 
 // Eight avenues radiate from the Round Square, matching Poltava's defining plan.
 const centerX=0,centerZ=0;
@@ -489,8 +491,7 @@ function loadLocalCityProps(file,placements,targetSize){
       model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
       model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
       model.userData.cityAsset=file;scene.add(model);
-      if(file==='studio-apartment-30-m2-furnished'&&typeof home!=='undefined')home.visible=false;
-    }
+          }
   }).catch(error=>console.warn('City prop fallback:',file,error));
 }
 loadLocalCityProps('poltava/mobiliario/banco_praca',[
@@ -533,9 +534,6 @@ loadLocalCityProps('poltava/mobiliario/poste_luz',[
 loadLocalCityProps('poltava/mobiliario/ponto_onibus',[
   {x:23,y:0,z:9,r:Math.PI/2}
 ],4.8);
-loadLocalCityProps('studio-apartment-30-m2-furnished',[
-  {x:26,y:0,z:37,r:0}
-],12);
 
 // Curated CC0 neighborhood set: schools, civic buildings, storefronts and housing types.
 loadLocalCityProps('poltava/comercial/feira_livre',[{x:-66,y:0,z:-10,r:Math.PI/2}],12);
