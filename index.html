@@ -618,7 +618,7 @@ loadPoltavaPbr('gravel','gravel');
 // Player: articulated civilian character with clothing, face and walk-cycle pivots.
 const player=new THREE.Group();
 const skin=mat(0xc98f69,.78),hairMat=mat(0x33271f),jacketMat=mat(0x315f8a),shirtMat=mat(0xd9dedc),pantsMat=mat(0x26364a),shoeMat=mat(0x20252b),eyeMat=mat(0x211d1a);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.62,5,10),jacketMat);torso.position.y=1.27;torso.castShadow=true;player.add(torso);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.62,5,10),jacketMat);torso.name='npcJacket';torso.position.y=1.27;torso.castShadow=true;player.add(torso);
 const shirt=new THREE.Mesh(new THREE.BoxGeometry(.19,.42,.12),shirtMat);shirt.position.set(0,1.31,-.292);player.add(shirt);
 const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.3),pantsMat);pelvis.position.y=.77;pelvis.castShadow=true;player.add(pelvis);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.19,10),skin);neck.position.y=1.73;player.add(neck);
@@ -637,7 +637,7 @@ function capsulePart(parent,r,length,material,y){
   const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,5,10),material);mesh.position.y=y;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.39,1.48,0);player.add(arm);armPivots.push(arm);
+  const arm=new THREE.Group();arm.name='armPivot';arm.position.set(side*.39,1.48,0);player.add(arm);armPivots.push(arm);
   capsulePart(arm,.12,.34,jacketMat,-.22);
   const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.135,12,10),jacketMat);shoulder.position.y=-.09;arm.add(shoulder);
   const elbow=new THREE.Group();elbow.position.y=-.46;arm.add(elbow);elbowPivots.push(elbow);
@@ -648,7 +648,7 @@ for(const side of [-1,1]){
     const digit=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.07,3,6),skin);
     digit.position.set((finger-1.5)*.035,-.49,-.025);digit.rotation.z=-.18;elbow.add(digit);
   }
-  const leg=new THREE.Group();leg.position.set(side*.16,.73,0);player.add(leg);legPivots.push(leg);
+  const leg=new THREE.Group();leg.name='legPivot';leg.position.set(side*.16,.73,0);player.add(leg);legPivots.push(leg);
   capsulePart(leg,.145,.32,pantsMat,-.20);
   const knee=new THREE.Group();knee.position.y=-.43;leg.add(knee);kneePivots.push(knee);
   const kneeCap=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),pantsMat);kneeCap.position.set(0,.015,-.04);knee.add(kneeCap);
@@ -671,6 +671,24 @@ const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.075,.32),mat(0x3a3028));bel
 const buckle=new THREE.Mesh(new THREE.BoxGeometry(.09,.065,.025),zipperMat);buckle.position.set(0,.78,-.17);player.add(buckle);
 const backpack=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.18),mat(0x6a5943));backpack.position.set(0,1.22,.28);backpack.castShadow=true;player.add(backpack);
 scene.add(player);player.position.set(26,poltavaGroundHeight(26),37);
+const pedestrians=[];
+const pedestrianPalette=[0x4b6f8d,0x7b5546,0x526c54,0x8a6c45,0x5c587f,0x52666d];
+const pedestrianStarts=[[-14,24],[-32,-18],[12,-36],[43,25],[-48,44],[62,-22],[4,65],[-72,-6]];
+for(let i=0;i<pedestrianStarts.length;i++){
+  const npc=player.clone(true),[x,z]=pedestrianStarts[i];
+  npc.position.set(x,poltavaGroundHeight(x),z);npc.scale.setScalar(.92+(i%3)*.04);
+  npc.rotation.y=(i%2?Math.PI:0);
+  npc.userData.walkPhase=i*.8;npc.userData.route={x,z,radius:2.2+(i%3)*.7,speed:.22+(i%4)*.07};
+  npc.userData.arms=[];npc.userData.legs=[];
+  npc.traverse(node=>{
+    if(node.name==='armPivot')npc.userData.arms.push(node);
+    if(node.name==='legPivot')npc.userData.legs.push(node);
+    if(node.isMesh&&node.name==='npcJacket'){
+      node.material=node.material.clone();node.material.color.setHex(pedestrianPalette[i%pedestrianPalette.length]);
+    }
+  });
+  scene.add(npc);pedestrians.push(npc);
+}
 let yaw=0,pitch=.48,cameraDistance=13,velocity=new THREE.Vector3(),grounded=true,walkPhase=0,move={x:0,y:0},sprintMode=false,cash=2500,energy=84,hunger=76,mood=90,minutes=8*60,job=false,lastSave=0,lastAutoSave=0;
 const key={};addEventListener('keydown',e=>key[e.key.toLowerCase()]=true);addEventListener('keyup',e=>key[e.key.toLowerCase()]=false);
 const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;
@@ -845,7 +863,18 @@ for(const obstacle of worldColliders){
 }
 const safeCameraTarget=cameraOrigin.clone().addScaledVector(cameraDirection,safeDistance);
 camera.position.lerp(safeCameraTarget,1-Math.pow(.001,dt));
-camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);updateAudioMix();drawMiniMap();for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
+camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);updateAudioMix();drawMiniMap();
+for(const npc of pedestrians){
+  const route=npc.userData.route; npc.userData.walkPhase+=dt*route.speed*4;
+  const phase=npc.userData.walkPhase;
+  npc.position.x=route.x+Math.sin(phase)*route.radius;
+  npc.position.z=route.z+Math.cos(phase*.7)*route.radius*.55;
+  npc.rotation.y=Math.atan2(-Math.cos(phase)*route.radius,Math.sin(phase*.7)*route.radius*.385);
+  const swing=Math.sin(phase)*.34;
+  npc.userData.legs[0].rotation.x=swing;npc.userData.legs[1].rotation.x=-swing;
+  npc.userData.arms[0].rotation.x=-swing*.55;npc.userData.arms[1].rotation.x=swing*.55;
+}
+for(const vehicle of traffic){vehicle.group.position.x+=vehicle.speed*dt;if(vehicle.group.position.x>72)vehicle.group.position.x=-72}minutes+=dt*1.4;hunger=Math.max(0,hunger-.018*dt);if(hunger<15)mood=Math.max(0,mood-.025*dt);if(energy<10)mood=Math.max(0,mood-.02*dt);const phase=(minutes%1440)/1440,daylight=THREE.MathUtils.clamp((Math.sin((phase-.25)*Math.PI*2)+.18)*1.15,0.08,1);sun.intensity=.25+daylight*1.9;scene.background.setHSL(.56,.28,.12+daylight*.48);scene.fog.color.copy(scene.background);if(now-lastAutoSave>20000){save(false);lastAutoSave=now}if(now-lastSave>1000){updateHud();lastSave=now}renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
