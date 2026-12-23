@@ -33,7 +33,7 @@ for(let i=0;i<terrainPositions.count;i++){
 }
 terrainGeometry.computeVertexNormals();
 const ground=new THREE.Mesh(terrainGeometry,mat(0x71856c));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;tagPbr(ground,'grass',18,18);scene.add(ground);
 
 function poltavaGroundHeight(x){
   const t=THREE.MathUtils.clamp((x-42)/28,0,1);
@@ -41,7 +41,7 @@ function poltavaGroundHeight(x){
   return -9*smooth;
 }
 
-const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null}};
+const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null},plaster:{diffuse:null,normal:null,roughness:null},wood:{diffuse:null,normal:null,roughness:null},grass:{diffuse:null,normal:null,roughness:null},pavement:{diffuse:null,normal:null,roughness:null},gravel:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
 let soundEnabled=false,footstepCooldown=0,audioContext=null,ambientNodes=null,birdTimer=null;
 const soundButton=document.querySelector('#soundToggle');
@@ -148,10 +148,10 @@ function playFootstep(){
   playProceduralFootstep(atHome?'carpet':inPark?'grass':'concrete');
 }const remoteTextureRoot='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/';
 const localTextureRoot='./textures/';
-function loadPoltavaPbr(setName,slug){
+function loadPoltavaPbr(setName,slug,resolution='2k'){
   const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
   const prefix=isAndroidAssetHost?localTextureRoot+slug+'/':remoteTextureRoot+slug+'/';
-  const files={diffuse:slug+'_diff_2k.jpg',normal:slug+'_nor_gl_2k.jpg',roughness:slug+'_rough_2k.jpg'};
+  const files={diffuse:slug+'_diff_'+resolution+'.jpg',normal:slug+'_nor_gl_'+resolution+'.jpg',roughness:slug+'_rough_'+resolution+'.jpg'};
   for(const [key,file] of Object.entries(files)){
     loader.load(prefix+file,texture=>{
       texture.colorSpace=key==='diffuse'?THREE.SRGBColorSpace:THREE.NoColorSpace;
@@ -269,7 +269,7 @@ function classicBuilding(x,z,angle,w,h,d,color){
 function apartment(x,z,w,d,h,color){
   const g=new THREE.Group();g.position.set(x,poltavaGroundHeight(x),z);scene.add(g);
   addCircleCollider(x,z,Math.max(w,d)*.52+.65);
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.y=h/2;b.castShadow=true;b.receiveShadow=true;tagPbr(b,'concrete',Math.max(2,w/3),Math.max(2,h/3));g.add(b);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));b.position.y=h/2;b.castShadow=true;b.receiveShadow=true;tagPbr(b,'plaster',Math.max(2,w/3),Math.max(2,h/3));g.add(b);
   for(let y=2;y<h-1;y+=2.7)for(let xx=-w/2+1;xx<w/2-.5;xx+=2.4){
     const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,.08),mat(0x527c91,.35));
     win.position.set(xx,y,d/2+.05);g.add(win);
@@ -300,11 +300,11 @@ ringRoad.rotation.x=-Math.PI/2;ringRoad.position.set(0,.13,0);ringRoad.receiveSh
 
 // Korpusnyi Garden: circular green space, cross-axes, formal beds and the central monument.
 const park=new THREE.Mesh(new THREE.CylinderGeometry(12.9,12.9,.18,96),mat(0x527a4d));
-park.position.set(0,.12,0);park.receiveShadow=true;scene.add(park);
+park.position.set(0,.12,0);park.receiveShadow=true;tagPbr(park,'grass',8,8);scene.add(park);
 for(let i=0;i<8;i++){
   const angle=i*Math.PI/4;
   const path=box(Math.sin(angle)*7.1,.25,Math.cos(angle)*7.1,1.35,.06,10.9,0xc7c0a5);
-  path.rotation.y=angle;tagPbr(path,'cobblestone',1.2,4.5);path.receiveShadow=true;
+  path.rotation.y=angle;tagPbr(path,'pavement',1.2,4.5);path.receiveShadow=true;
 }
 for(let i=0;i<24;i++){
   const a=i*Math.PI*2/24,x=Math.sin(a)*9.7,z=Math.cos(a)*9.7;
@@ -446,89 +446,91 @@ function makeCar(x,z,color,speed){
   for(const zSide of [-.43,.43]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.08,.18,.22),lampMat);lamp.position.set(1.42,.78,zSide);car.add(lamp)}
   car.position.set(x,0,z);scene.add(car);const item={group:car,speed};traffic.push(item);return item;
 }
+const cityModelCache=new Map();
+const gltfLoaderPromise=import('./GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader());
+function getCityModel(file){
+  if(!cityModelCache.has(file)){
+    const promise=gltfLoaderPromise.then(loader=>new Promise((resolve,reject)=>{
+      loader.load('./models/'+file+'.glb',gltf=>resolve(gltf.scene),undefined,reject);
+    }));
+    cityModelCache.set(file,promise);
+  }
+  return cityModelCache.get(file);
+}
 function loadLocalVehicleModel(file,item,targetLength){
   if(!isAndroidAssetHost)return;
-  import('./GLTFLoader.js').then(({GLTFLoader})=>{
-    const loader=new GLTFLoader();
-    loader.load('./models/'+file+'.glb',gltf=>{
-      const model=gltf.scene;model.updateMatrixWorld(true);
-      let bounds=new THREE.Box3().setFromObject(model);
-      const size=bounds.getSize(new THREE.Vector3());
-      const scale=targetLength/Math.max(size.x,size.z,.01);
-      model.scale.setScalar(scale);
-      model.rotation.y=size.z>size.x?Math.PI/2:0;
-      model.updateMatrixWorld(true);
-      bounds=new THREE.Box3().setFromObject(model);
-      model.position.y-=bounds.min.y;
-      model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
-      item.group.clear();item.group.add(model);
-    },undefined,error=>console.warn('Vehicle model fallback:',file,error));
-  }).catch(error=>console.warn('GLTFLoader unavailable; using procedural vehicles',error));
+  getCityModel(file).then(source=>{
+    const model=source.clone(true);model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+    const scale=targetLength/Math.max(size.x,size.z,.01);
+    model.scale.setScalar(scale);model.rotation.y=size.z>size.x?Math.PI/2:0;
+    model.updateMatrixWorld(true);
+    const placedBounds=new THREE.Box3().setFromObject(model);
+    model.position.y-=placedBounds.min.y;
+    model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
+    item.group.clear();item.group.add(model);
+  }).catch(error=>console.warn('Vehicle model fallback:',file,error));
 }
 const trafficCarA=makeCar(-35,-1.5,0x477da5,3.1);
 const trafficCarB=makeCar(3,1.5,0xc6c9ce,4.2);
 const trafficBus=makeCar(39,-1.5,0xb66d53,2.6);
-loadLocalVehicleModel('low-poly-city-car',trafficCarA,3.1);
-loadLocalVehicleModel('low-poly-city-car',trafficCarB,3.1);
-loadLocalVehicleModel('low-poly-city-bus',trafficBus,5.4);
+loadLocalVehicleModel('poltava/veiculos/carro',trafficCarA,3.1);
+loadLocalVehicleModel('poltava/veiculos/carro',trafficCarB,3.1);
+loadLocalVehicleModel('poltava/veiculos/onibus',trafficBus,5.4);
 function loadLocalCityProps(file,placements,targetSize){
   if(!isAndroidAssetHost)return;
-  import('./GLTFLoader.js').then(({GLTFLoader})=>{
-    const loader=new GLTFLoader();
-    loader.load('./models/'+file+'.glb',gltf=>{
-      const source=gltf.scene;
-      for(const p of placements){
-        const model=source.clone(true);model.updateMatrixWorld(true);
-        const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-        const scale=targetSize/Math.max(size.x,size.z,.01);
-        model.scale.setScalar(scale);model.rotation.y=p.r||0;model.updateMatrixWorld(true);
-        const placedBounds=new THREE.Box3().setFromObject(model);
-        model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
-        model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
-        model.userData.cityAsset=file;scene.add(model);
-        if(file==='studio-apartment-30-m2-furnished'&&typeof home!=='undefined')home.visible=false;
-      }
-    },undefined,error=>console.warn('City prop fallback:',file,error));
-  }).catch(error=>console.warn('City prop loader unavailable:',file,error));
+  getCityModel(file).then(source=>{
+    for(const p of placements){
+      const model=source.clone(true);model.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+      const scale=targetSize/Math.max(size.x,size.z,.01);
+      model.scale.setScalar(scale);model.rotation.y=p.r||0;model.updateMatrixWorld(true);
+      const placedBounds=new THREE.Box3().setFromObject(model);
+      model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
+      model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
+      model.userData.cityAsset=file;scene.add(model);
+      if(file==='studio-apartment-30-m2-furnished'&&typeof home!=='undefined')home.visible=false;
+    }
+  }).catch(error=>console.warn('City prop fallback:',file,error));
 }
-loadLocalCityProps('low-poly-city-bench',[
+loadLocalCityProps('poltava/mobiliario/banco_praca',[
   {x:-6,y:.25,z:-6,r:Math.PI/4},{x:6,y:.25,z:-6,r:-Math.PI/4},
   {x:-6,y:.25,z:6,r:-Math.PI/4},{x:6,y:.25,z:6,r:Math.PI/4}
 ],2.0);
-loadLocalCityProps('low-poly-city-hydrant',[
+loadLocalCityProps('poltava/mobiliario/hidrante',[
   {x:-19,y:0,z:-7,r:0},{x:19,y:0,z:7,r:Math.PI},
   {x:34,y:0,z:8,r:Math.PI/2},{x:-34,y:0,z:-8,r:-Math.PI/2}
 ],.85);
-loadLocalCityProps('low-poly-city-bin',[
+loadLocalCityProps('poltava/mobiliario/lixeira',[
   {x:9,y:0,z:2,r:0},{x:-9,y:0,z:-2,r:Math.PI},
   {x:2,y:0,z:-10,r:Math.PI/2}
 ],.85);
-loadLocalCityProps('low-poly-city-apartment-building-low',[
+loadLocalCityProps('poltava/residencial/predio_apartamentos',[
   {x:-58,y:0,z:24,r:0},{x:58,y:0,z:-24,r:Math.PI/2}
 ],11);
-loadLocalCityProps('low-poly-city-office-building-low',[
+loadLocalCityProps('poltava/comercial/escritorio',[
   {x:29,y:0,z:5,r:Math.PI/2}
 ],10);
-loadLocalCityProps('low-poly-character-casual-female-walking-static',[
+loadLocalCityProps('poltava/vegetacao/arbustos',[
   {x:-20,y:0,z:18,r:-Math.PI/2}
 ],1.8);
-loadLocalCityProps('low-poly-city-bus-stop',[
+loadLocalCityProps('poltava/mobiliario/ponto_onibus',[
   {x:23,y:0,z:9,r:Math.PI/2},{x:-34,y:0,z:-10,r:-Math.PI/2}
 ],4.8);
-loadLocalCityProps('low-poly-city-traffic-light',[
+loadLocalCityProps('poltava/mobiliario/semaforo',[
   {x:9,y:0,z:3,r:0},{x:-9,y:0,z:-3,r:Math.PI}
 ],3.5);
-loadLocalCityProps('low-poly-city-tree',[
+loadLocalCityProps('poltava/vegetacao/ipe_amarelo',[
   {x:-5,y:0,z:-7,r:0},{x:5,y:0,z:-7,r:.4},{x:-5,y:0,z:7,r:.2},{x:5,y:0,z:7,r:0},
   {x:-35,y:0,z:30,r:0},{x:-44,y:0,z:30,r:.3},{x:55,y:0,z:20,r:.2},{x:62,y:0,z:19,r:0},
   {x:-55,y:0,z:-18,r:.4},{x:-64,y:0,z:-18,r:0},{x:60,y:0,z:-48,r:0},{x:68,y:0,z:-48,r:.3}
 ],3.6);
-loadLocalCityProps('low-poly-city-street-lamp',[
+loadLocalCityProps('poltava/mobiliario/poste_luz',[
   {x:-18,y:0,z:4.7,r:0},{x:18,y:0,z:4.7,r:Math.PI},
   {x:4,y:0,z:-18,r:Math.PI/2},{x:-4,y:0,z:18,r:-Math.PI/2},
   {x:42,y:0,z:5,r:Math.PI/2},{x:52,y:0,z:-12,r:Math.PI/2}
 ],4.3);
-loadLocalCityProps('bus-shelter',[
+loadLocalCityProps('poltava/mobiliario/ponto_onibus',[
   {x:23,y:0,z:9,r:Math.PI/2}
 ],4.8);
 loadLocalCityProps('studio-apartment-30-m2-furnished',[
@@ -554,6 +556,26 @@ loadLocalCityProps('poltava/residencial/casas_geminadas',[{x:-70,y:0,z:58,r:0}],
 loadLocalCityProps('poltava/residencial/conjunto_habitacional',[{x:-64,y:0,z:-61,r:Math.PI/2}],14);
 loadLocalCityProps('poltava/residencial/predio_alto',[{x:-67,y:0,z:-20,r:0}],15);
 loadLocalCityProps('poltava/residencial/predio_apartamentos_regular',[{x:-56,y:0,z:32,r:Math.PI/2}],13);
+loadLocalCityProps('poltava/residencial/casa_alto_padrao',[{x:86,y:0,z:-70,r:Math.PI/2}],11);
+loadLocalCityProps('poltava/residencial/casa_economica',[{x:86,y:0,z:70,r:0},{x:78,y:0,z:78,r:Math.PI/2}],8);
+loadLocalCityProps('poltava/residencial/casa_medio_alta',[{x:57,y:0,z:68,r:Math.PI}],9);
+loadLocalCityProps('poltava/residencial/predio_economico',[{x:-82,y:0,z:22,r:0}],11);
+loadLocalCityProps('poltava/comercial/banco',[{x:-28,y:0,z:-68,r:Math.PI/2}],9);
+loadLocalCityProps('poltava/comercial/shopping',[{x:40,y:0,z:78,r:0}],15);
+loadLocalCityProps('poltava/publicos/policia',[{x:-85,y:0,z:-45,r:Math.PI/2}],9);
+loadLocalCityProps('poltava/publicos/bombeiros',[{x:-85,y:0,z:45,r:Math.PI/2}],10);
+loadLocalCityProps('poltava/publicos/universidade',[{x:18,y:0,z:82,r:0}],15);
+loadLocalCityProps('poltava/industrial/oficina',[{x:-48,y:0,z:-80,r:0}],10);
+loadLocalCityProps('poltava/industrial/galpao',[{x:-22,y:0,z:-84,r:Math.PI/2}],12);
+loadLocalCityProps('poltava/lazer/clube',[{x:50,y:0,z:-78,r:0}],13);
+loadLocalCityProps('poltava/lazer/campo_varzea',[{x:82,y:0,z:-20,r:Math.PI/2}],15);
+loadLocalCityProps('poltava/transporte/rodoviaria',[{x:-82,y:0,z:78,r:Math.PI}],14);
+loadLocalCityProps('poltava/energia/torre_celular',[{x:92,y:0,z:10,r:0}],6);
+loadLocalCityProps('poltava/agua/caixa_dagua',[{x:91,y:0,z:-46,r:0}],7);
+loadLocalCityProps('poltava/vegetacao/araucaria',[{x:80,y:0,z:-88,r:0},{x:88,y:0,z:-82,r:.4},{x:92,y:0,z:80,r:0}],5);
+loadLocalCityProps('poltava/beira_rio/capivara',[{x:80,y:0,z:4,r:Math.PI/2}],2.5);
+loadLocalCityProps('poltava/mobiliario/parquinho',[{x:-44,y:0,z:72,r:0}],8);
+
 
 // Public furniture and road details along Sobornosti and the park edge.
 loadLocalCityProps('poltava/mobiliario/banco_praca',[
@@ -587,6 +609,11 @@ loadPoltavaPbr('cobblestone','cobblestone_01');
 loadPoltavaPbr('brick','brick_wall_006');
 loadPoltavaPbr('concrete','concrete');
 loadPoltavaPbr('roof','clay_roof_tiles_02');
+loadPoltavaPbr('plaster','plastered_wall');
+loadPoltavaPbr('wood','wood_planks');
+loadPoltavaPbr('grass','leafy_grass');
+loadPoltavaPbr('pavement','pavement_02');
+loadPoltavaPbr('gravel','gravel');
 
 // Player: articulated civilian character with clothing, face and walk-cycle pivots.
 const player=new THREE.Group();
