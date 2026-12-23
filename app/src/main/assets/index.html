@@ -13,8 +13,16 @@
 <div class="toast" id="toast"></div></div>
 <script type="module">
 import * as THREE from './three.module.js';
+import { RGBELoader } from './RGBELoader.js';
 const root=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4dc);scene.fog=new THREE.Fog(0x9bc4dc,58,190);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;root.appendChild(renderer.domElement);
+const pmremGenerator=new THREE.PMREMGenerator(renderer);pmremGenerator.compileEquirectangularShader();
+const hdriLoader=new RGBELoader();
+hdriLoader.load('./hdr/urban_street_01_2k.hdr',texture=>{
+  const environment=pmremGenerator.fromEquirectangular(texture);
+  scene.environment=environment.texture;scene.environmentIntensity=.42;
+  texture.dispose();pmremGenerator.dispose();
+},undefined,error=>console.warn('HDR environment fallback:',error));
 scene.add(new THREE.HemisphereLight(0xe5f4ff,0x63735c,2));const sun=new THREE.DirectionalLight(0xffe4bd,2.1);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.bias=-.00018;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const worldColliders=[];
