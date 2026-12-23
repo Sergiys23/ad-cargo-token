@@ -30,6 +30,13 @@
 | Leafy Grass | ґрунт і газони | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/leafy_grass |
 | Pavement 02 | пішохідні доріжки Корпусного саду | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/pavement_02 |
 | Gravel | берегові стежки біля Ворскли | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/gravel |
+| Painted Plaster Wall | пофарбовані фасади комерційних будівель | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/painted_plaster_wall |
+| Wood Floor | дерев'яні поверхні та настили | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/wood_floor |
+| Roof Tiles | старі черепичні дахи | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/roof_tiles |
+| Rusty Metal | зношені промислові конструкції | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/rusty_metal |
+| Concrete Floor 01 | бетонні майданчики та паркування | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/concrete_floor_01 |
+| Grass Path 3 | ґрунтові стежки й переходи | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/grass_path_3 |
+| Metal Plate | металеві вуличні та промислові деталі | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/metal_plate |
 
 ## Програмні ресурси
 
