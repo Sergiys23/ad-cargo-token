@@ -497,7 +497,7 @@ function loadLocalCityProps(file,placements,targetSize){
         else if(file.includes('/mobiliario/'))tagPbr(node,'metal',1,1);
       });
       const category=file.split('/')[1];
-      if(['residencial','comercial','publicos','industrial','lazer','transporte'].includes(category)){
+      if(['residencial','comercial','publicos','industrial','lazer','transporte'].includes(category)||file.startsWith('extras/suburban/')){
         addCircleCollider(p.x,p.z,Math.min(Math.max(size.x,size.z)*scale*.38,7));
       }
           }
@@ -590,6 +590,72 @@ loadLocalCityProps('poltava/mobiliario/banco_praca',[
   {x:-5,y:0,z:8,r:-Math.PI/4},{x:5,y:0,z:8,r:Math.PI/4}
 ],2.2);
 loadLocalCityProps('poltava/mobiliario/lixeira',[{x:10,y:0,z:-5,r:0},{x:-10,y:0,z:5,r:Math.PI}],.95);
+ 
+// Expanded CC0 Poltava city dressing: varied architecture, real street furniture and vegetation.
+const suburbanBlocks=[
+  ['building-type-a',-88,38,0,13],['building-type-b',-88,8,Math.PI/2,12],
+  ['building-type-c',-42,91,0,12],['building-type-d',-12,91,0,13],
+  ['building-type-e',18,91,0,12],['building-type-f',48,91,0,13],
+  ['building-type-g',88,38,Math.PI,12],['building-type-h',88,8,Math.PI,11],
+  ['building-type-i',-88,-38,0,12],['building-type-j',-58,-91,0,13],
+  ['building-type-k',-28,-91,0,12],['building-type-l',2,-91,0,12],
+  ['building-type-m',32,-91,0,13],['building-type-n',62,-91,0,12],
+  ['building-type-o',88,-38,Math.PI,12],['building-type-p',-88,66,0,11],
+  ['building-type-q',88,66,Math.PI,11],['building-type-r',-88,-66,0,12],
+  ['building-type-s',88,-66,Math.PI,12],['building-type-t',-10,70,Math.PI/2,11],
+  ['building-type-u',36,-70,-Math.PI/2,12]
+];
+for(const [file,x,z,r,size] of suburbanBlocks){
+  loadLocalCityProps('extras/suburban/'+file,[{x,y:0,z,r}],size);
+}
+loadLocalCityProps('extras/roads/light-curved',[
+  {x:-13,y:0,z:-20,r:0},{x:13,y:0,z:-20,r:Math.PI},
+  {x:-13,y:0,z:20,r:0},{x:13,y:0,z:20,r:Math.PI}
+],1.25);
+loadLocalCityProps('extras/roads/light-square',[
+  {x:-36,y:0,z:-20,r:0},{x:36,y:0,z:20,r:Math.PI}
+],1.25);
+loadLocalCityProps('extras/roads/road-crossing',[
+  {x:-28,y:.02,z:0,r:Math.PI/2},{x:28,y:.02,z:0,r:Math.PI/2}
+],12);
+loadLocalCityProps('extras/roads/construction-cone',[
+  {x:-31,y:0,z:4,r:0},{x:-31,y:0,z:6,r:0},{x:31,y:0,z:-4,r:0}
+],.55);
+loadLocalCityProps('extras/roads/sign-highway',[
+  {x:-42,y:0,z:17,r:Math.PI/2},{x:42,y:0,z:-17,r:-Math.PI/2}
+],2.1);
+
+// Quaternius vegetation set: varied canopy silhouettes and ground cover in parks and along the Vorskla.
+loadLocalCityProps('extras/nature/tree',[
+  {x:-12,y:0,z:-32,r:0},{x:12,y:0,z:-32,r:.4},{x:-16,y:0,z:32,r:.2},
+  {x:16,y:0,z:32,r:1.1},{x:72,y:0,z:-62,r:.6},{x:78,y:0,z:58,r:1.4}
+],5.5);
+loadLocalCityProps('extras/nature/pine',[
+  {x:-78,y:0,z:22,r:0},{x:-84,y:0,z:28,r:.5},{x:80,y:0,z:22,r:1.1}
+],5.2);
+loadLocalCityProps('extras/nature/twisted-tree',[
+  {x:72,y:0,z:-72,r:0},{x:80,y:0,z:-78,r:1.2}
+],5.0);
+loadLocalCityProps('extras/nature/bush',[
+  {x:-18,y:0,z:-28,r:0},{x:18,y:0,z:-28,r:.7},{x:-20,y:0,z:28,r:1.2},
+  {x:20,y:0,z:28,r:.2},{x:70,y:0,z:-50,r:.3},{x:76,y:0,z:48,r:1}
+],1.8);
+loadLocalCityProps('extras/nature/bush-with-flowers',[
+  {x:-22,y:0,z:-20,r:0},{x:22,y:0,z:-20,r:1.2},{x:-24,y:0,z:20,r:.4}
+],2.0);
+loadLocalCityProps('extras/nature/fern',[
+  {x:-8,y:0,z:-30,r:0},{x:8,y:0,z:-30,r:1},{x:-8,y:0,z:30,r:.5},{x:8,y:0,z:30,r:1.6}
+],1.4);
+loadLocalCityProps('extras/nature/flower-group',[
+  {x:-26,y:0,z:-12,r:0},{x:26,y:0,z:-12,r:.8},{x:-26,y:0,z:12,r:1.4},{x:26,y:0,z:12,r:.3}
+],1.7);
+loadLocalCityProps('extras/nature/rock-medium',[
+  {x:74,y:0,z:-18,r:0},{x:78,y:0,z:-14,r:.6},{x:74,y:0,z:18,r:1.1}
+],1.5);
+loadLocalCityProps('extras/nature/tall-grass',[
+  {x:70,y:0,z:-26,r:0},{x:74,y:0,z:-28,r:.7},{x:70,y:0,z:26,r:1.2},{x:74,y:0,z:28,r:.4}
+],1.8);
+
 loadLocalCityProps('poltava/mobiliario/lixeira_seletiva',[{x:24,y:0,z:10,r:Math.PI/2},{x:-33,y:0,z:-12,r:0}],1.2);
 loadLocalCityProps('poltava/mobiliario/ponto_onibus',[{x:25,y:0,z:9,r:Math.PI/2},{x:-34,y:0,z:-10,r:-Math.PI/2}],3.8);
 loadLocalCityProps('poltava/mobiliario/placa_pare',[{x:12,y:0,z:7,r:Math.PI},{x:-12,y:0,z:-7,r:0}],2.8);
