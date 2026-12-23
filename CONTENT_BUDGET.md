@@ -48,15 +48,14 @@
 
 ## Поточний статус
 
-- Android asset bundle: 207 pinned CC0 GLB city models (12.0 MB source geometry).
-- PBR library: 17 material sets / 51 JPEG maps at 2K, with diffuse, OpenGL normal and roughness maps where available.
-- Scene integration: façades, roads, paths, park grass, roofs, industrial assets, street furniture, riverbank and parking surfaces.
+- Original Poltava GLB city kit: 207 pinned CC0 models (12.0 MB source geometry).
+- Extended CC0 library: 288+ GLB models across suburban architecture, modular buildings, roads and stylized vegetation; downloaded from a pinned upstream commit.
+- The scene uses 21 varied suburban buildings, 6 street lamps, crossings, traffic cones and signage.
+- Park / riverbank dressing includes multiple tree silhouettes, pines, twisted trees, bushes, ferns, flowers, rocks and tall grass.
+- PBR library: 17 material sets / 51 JPEG maps at 2K.
 - Pedestrians: 8 articulated civilian NPCs with simple walking routes and varied jacket colours.
 - Physics: city-building collision bounds, moving-traffic collision response, sub-stepped movement and camera obstacle avoidance.
 - Shared GLTF model cache prevents repeated downloads/decodes for repeated placements.
-- The last verified APK before the latest seven material additions measured 103.87 MB; the latest build is being measured separately.
-- 150 MiB minimum and 250–300 MiB target are not yet reached. No padding files are permitted.
+- Previous verified APK before extended CC0 library: 103.87 MB. New package size is pending a successful build.
+- 150 MiB minimum and 250–300 MiB target remain goals, not yet verified. No padding files are permitted.
 
-- Three.js 0.160.0: додано завантаження під час Android CI-збірки та локальний імпорт у грі.
-- Реальні міські asset packs, інтер'єри, персонажі, транспорт та аудіо: ще потребують інтеграції.
-- APK 250–300 MiB: ще не зібраний і не підтверджений.
