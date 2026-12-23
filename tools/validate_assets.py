@@ -85,27 +85,34 @@ for required_asset in (
     "brick_wall_006",
     "concrete",
     "clay_roof_tiles_02",
+    "plastered_wall",
+    "wood_planks",
+    "leafy_grass",
+    "pavement_02",
+    "gravel",
     "_2k.jpg",
     "sha256sum",
-    "low-poly-city-car",
-    "low-poly-city-bus",
-    "low-poly-city-bench",
-    "low-poly-city-hydrant",
-    "low-poly-city-bin",
-    "low-poly-city-apartment-building-low",
-    "low-poly-city-office-building-low",
-    "low-poly-character-casual-female-walking-static",
-    "low-poly-city-bus-stop",
-    "low-poly-city-traffic-light",
-    "low-poly-city-tree",
-    "low-poly-city-street-lamp",
-    "studio-apartment-30-m2-furnished",
-    "bus-shelter",
+    "4545073dfe82620e6ebaf4173121d79f39f48e3f",
+    "207 models",
+    "models/poltava",
+    "catalogo.json",
+    "LICENSE-CC0-1.0.txt",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
+        sys.exit(1)
+
+if "cityModelCache" not in html or "getCityModel(file)" not in html:
+    print("Shared GLTF asset cache is missing")
+    sys.exit(1)
+if "pedestrians" not in html or "pedestrianPalette" not in html:
+    print("Pedestrian simulation is missing")
+    sys.exit(1)
+for slug in ("plastered_wall", "wood_planks", "leafy_grass", "pavement_02", "gravel"):
+    if f"loadPoltavaPbr('{slug.split('_')[0]}'" not in html and slug not in html:
+        print(f"Missing PBR surface integration: {slug}")
         sys.exit(1)
 
 if "poltava/comercial/restaurante" not in html or "poltava/publicos/museu" not in html or "poltava/residencial/predio_alto" not in html:
