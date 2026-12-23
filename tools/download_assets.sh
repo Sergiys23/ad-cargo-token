@@ -117,5 +117,7 @@ PY
   cd app/src/main/assets
   sha256sum GLTFLoader.js >> ASSET_SHA256SUMS.txt
 )
+echo "Downloading extended CC0 city, roads, modular buildings and vegetation library..."
+python3 tools/download_extended_assets.py
 echo "Pinned CC0 city kit, 207 GLB models, 10 PBR materials and local GLTF loader: OK"
 echo "All downloaded scene assets are bundled for offline use."
