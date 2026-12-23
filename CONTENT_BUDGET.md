@@ -47,6 +47,16 @@
 Перед включенням кожного набору зберігати джерело, назву, версію та ліцензію в asset manifest. Не включати невідомі або сумнівні за правами файли.
 
 ## Поточний статус
+
+- Android asset bundle: 207 pinned CC0 GLB city models (12.0 MB source geometry).
+- PBR library: 17 material sets / 51 JPEG maps at 2K, with diffuse, OpenGL normal and roughness maps where available.
+- Scene integration: façades, roads, paths, park grass, roofs, industrial assets, street furniture, riverbank and parking surfaces.
+- Pedestrians: 8 articulated civilian NPCs with simple walking routes and varied jacket colours.
+- Physics: city-building collision bounds, moving-traffic collision response, sub-stepped movement and camera obstacle avoidance.
+- Shared GLTF model cache prevents repeated downloads/decodes for repeated placements.
+- The last verified APK before the latest seven material additions measured 103.87 MB; the latest build is being measured separately.
+- 150 MiB minimum and 250–300 MiB target are not yet reached. No padding files are permitted.
+
 - Three.js 0.160.0: додано завантаження під час Android CI-збірки та локальний імпорт у грі.
 - Реальні міські asset packs, інтер'єри, персонажі, транспорт та аудіо: ще потребують інтеграції.
 - APK 250–300 MiB: ще не зібраний і не підтверджений.
