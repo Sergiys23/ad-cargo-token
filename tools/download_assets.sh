@@ -88,6 +88,13 @@ download_pbr_2k wood_planks
 download_pbr_2k leafy_grass
 download_pbr_2k pavement_02
 download_pbr_2k gravel
+download_pbr_2k painted_plaster_wall
+download_pbr_2k wood_floor
+download_pbr_2k roof_tiles
+download_pbr_2k rusty_metal
+download_pbr_2k concrete_floor_01
+download_pbr_2k grass_path_3
+download_pbr_2k metal_plate
 (
   cd app/src/main/assets
   find textures models/poltava -type f \( -name '*.jpg' -o -name '*.glb' -o -name 'catalogo.json' -o -name 'LICENSE-CC0-1.0.txt' \) -print0 | sort -z | xargs -0 sha256sum > ASSET_SHA256SUMS.txt
