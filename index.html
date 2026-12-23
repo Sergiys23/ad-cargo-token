@@ -491,6 +491,10 @@ function loadLocalCityProps(file,placements,targetSize){
       model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
       model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
       model.userData.cityAsset=file;scene.add(model);
+      const category=file.split('/')[1];
+      if(['residencial','comercial','publicos','industrial','lazer','transporte'].includes(category)){
+        addCircleCollider(p.x,p.z,Math.min(Math.max(size.x,size.z)*scale*.38,7));
+      }
           }
   }).catch(error=>console.warn('City prop fallback:',file,error));
 }
@@ -827,6 +831,17 @@ for(let step=0;step<substeps;step++){
     if(dist<min){
       const nx=dist>.001?dx/dist:1,nz=dist>.001?dz/dist:0;
       player.position.x=c.x+nx*min;player.position.z=c.z+nz*min;
+      const into=velocity.x*nx+velocity.z*nz;
+      if(into<0){velocity.x-=into*nx;velocity.z-=into*nz;}
+    }
+  }
+  for(const vehicle of traffic){
+    const dx=player.position.x-vehicle.group.position.x,dz=player.position.z-vehicle.group.position.z;
+    const dist=Math.hypot(dx,dz),min=1.65;
+    if(dist<min){
+      const nx=dist>.001?dx/dist:1,nz=dist>.001?dz/dist:0;
+      player.position.x=vehicle.group.position.x+nx*min;
+      player.position.z=vehicle.group.position.z+nz*min;
       const into=velocity.x*nx+velocity.z*nz;
       if(into<0){velocity.x-=into*nx;velocity.z-=into*nz;}
     }
