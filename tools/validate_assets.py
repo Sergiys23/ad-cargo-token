@@ -49,6 +49,10 @@ if not asset_script.is_file() or not license_doc.is_file():
     sys.exit(1)
 asset_script_text = asset_script.read_text(encoding="utf-8")
 extended_script_text = (ROOT / "tools/download_extended_assets.py").read_text(encoding="utf-8")
+workflow_text = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
+if "RGBELoader.js" not in workflow_text or "urban_street_01_2k.hdr" not in extended_script_text:
+    print("Offline HDR loader or Poly Haven HDRI download is missing")
+    sys.exit(1)
 if "download_extended_assets.py" not in asset_script_text:
     print("Extended CC0 asset downloader is not wired into the build")
     sys.exit(1)
@@ -106,9 +110,6 @@ for required_asset in (
     "LICENSE-CC0-1.0.txt",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
-    "RGBELoader.js",
-    "urban_street_01_2k.hdr",
-    "kloppenheim_02_puresky_2k.hdr",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
