@@ -12,7 +12,7 @@ android {
         minSdk = 23
         targetSdk = 35
     androidResources {
-        noCompress += listOf("glb", "jpg", "js", "webmanifest")
+        noCompress += listOf("glb", "jpg", "hdr", "js", "webmanifest")
     }
         versionCode = 1
         versionName = "0.1.0"
