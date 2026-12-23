@@ -41,7 +41,7 @@ function poltavaGroundHeight(x){
   return -9*smooth;
 }
 
-const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null},plaster:{diffuse:null,normal:null,roughness:null},wood:{diffuse:null,normal:null,roughness:null},grass:{diffuse:null,normal:null,roughness:null},pavement:{diffuse:null,normal:null,roughness:null},gravel:{diffuse:null,normal:null,roughness:null}};
+const pbrSets={asphalt:{diffuse:null,normal:null,roughness:null},cobblestone:{diffuse:null,normal:null,roughness:null},brick:{diffuse:null,normal:null,roughness:null},concrete:{diffuse:null,normal:null,roughness:null},roof:{diffuse:null,normal:null,roughness:null},plaster:{diffuse:null,normal:null,roughness:null},wood:{diffuse:null,normal:null,roughness:null},grass:{diffuse:null,normal:null,roughness:null},pavement:{diffuse:null,normal:null,roughness:null},gravel:{diffuse:null,normal:null,roughness:null},paint:{diffuse:null,normal:null,roughness:null},woodFloor:{diffuse:null,normal:null,roughness:null},oldRoof:{diffuse:null,normal:null,roughness:null},metal:{diffuse:null,normal:null,roughness:null},rust:{diffuse:null,normal:null,roughness:null},concreteFloor:{diffuse:null,normal:null,roughness:null},dirtPath:{diffuse:null,normal:null,roughness:null}};
 const isAndroidAssetHost=location.hostname==='appassets.androidplatform.net';
 let soundEnabled=false,footstepCooldown=0,audioContext=null,ambientNodes=null,birdTimer=null;
 const soundButton=document.querySelector('#soundToggle');
@@ -263,7 +263,7 @@ function classicBuilding(x,z,angle,w,h,d,color){
     }
   }
   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.54,1.3,4),mat(0xd8d0bd));
-  roof.rotation.y=Math.PI/4;roof.position.y=h+.75;roof.castShadow=true;tagPbr(roof,'roof',Math.max(2,w/3),Math.max(2,d/3));g.add(roof);
+  roof.rotation.y=Math.PI/4;roof.position.y=h+.75;roof.castShadow=true;tagPbr(roof,'oldRoof',Math.max(2,w/3),Math.max(2,d/3));g.add(roof);
   return g;
 }
 function apartment(x,z,w,d,h,color){
@@ -306,7 +306,7 @@ park.position.set(0,.12,0);park.receiveShadow=true;tagPbr(park,'grass',8,8);scen
 for(let i=0;i<8;i++){
   const angle=i*Math.PI/4;
   const path=box(Math.sin(angle)*7.1,.25,Math.cos(angle)*7.1,1.35,.06,10.9,0xc7c0a5);
-  path.rotation.y=angle;tagPbr(path,'pavement',1.2,4.5);path.receiveShadow=true;
+  path.rotation.y=angle;tagPbr(path,'dirtPath',1.2,4.5);path.receiveShadow=true;
 }
 for(let i=0;i<24;i++){
   const a=i*Math.PI*2/24,x=Math.sin(a)*9.7,z=Math.cos(a)*9.7;
@@ -404,9 +404,9 @@ for(let x=-58;x<=58;x+=18){
 // Functional buildings stay on the map, but now belong to a Poltava residential district.
 const office=box(29,0,5,10,8,9,0x397d9d);addCircleCollider(29,5,5.8);office.material=mat(0x397d9d);office.userData.kind='work';office.userData.label='Міський офіс';tagPbr(office,'concrete',3,3);
 const officeSign=box(29,6,0,7,.9,.18,0xe7e2d3);
-const shop=box(-27,0,18,9,4.5,8,0xc18d55);addCircleCollider(-27,18,5.5);shop.userData.kind='shop';tagPbr(shop,'brick',2.5,2);
+const shop=box(-27,0,18,9,4.5,8,0xc18d55);addCircleCollider(-27,18,5.5);shop.userData.kind='shop';tagPbr(shop,'paint',2.5,2);
 const shopRoof=box(-27,4.6,18,9.4,.35,8.4,0x6d4d39);
-const home=box(26,0,37,14,5,12,0x8b9b80);addCircleCollider(26,37,7.6);home.userData.kind='home';tagPbr(home,'concrete',3,2.5);
+const home=box(26,0,37,14,5,12,0x8b9b80);addCircleCollider(26,37,7.6);home.userData.kind='home';tagPbr(home,'paint',3,2.5);
 for(let x=-52;x<=52;x+=13){
   if(Math.abs(x)<7)continue;
   box(x,.1,4.7,.13,4.1,.13,0x343b40);
@@ -421,7 +421,7 @@ function crosswalk(x,z,rotation=0){
 crosswalk(0,-19,0);crosswalk(0,19,0);crosswalk(-19,0,Math.PI/2);crosswalk(19,0,Math.PI/2);
 for(let row=0;row<3;row++)for(let col=0;col<5;col++){
   const bay=new THREE.Mesh(new THREE.BoxGeometry(2.45,.025,5.2),new THREE.MeshStandardMaterial({color:0xb8b6a9,roughness:.9,transparent:true,opacity:.6}));
-  bay.position.set(-54+col*2.8,.07,34+row*6);scene.add(bay);
+  bay.position.set(-54+col*2.8,.07,34+row*6);tagPbr(bay,'concreteFloor',1.2,2.6);scene.add(bay);
 }
 cityLabel('РАЙОН КРУГЛОЇ ПЛОЩІ',-31,9,29,.7);
 
@@ -491,6 +491,11 @@ function loadLocalCityProps(file,placements,targetSize){
       model.position.set(p.x,poltavaGroundHeight(p.x)+p.y-placedBounds.min.y,p.z);
       model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true}});
       model.userData.cityAsset=file;scene.add(model);
+      model.traverse(node=>{
+        if(!node.isMesh)return;
+        if(file.includes('/industrial/'))tagPbr(node,'rust',2,2);
+        else if(file.includes('/mobiliario/'))tagPbr(node,'metal',1,1);
+      });
       const category=file.split('/')[1];
       if(['residencial','comercial','publicos','industrial','lazer','transporte'].includes(category)){
         addCircleCollider(p.x,p.z,Math.min(Math.max(size.x,size.z)*scale*.38,7));
@@ -616,6 +621,13 @@ loadPoltavaPbr('wood','wood_planks');
 loadPoltavaPbr('grass','leafy_grass');
 loadPoltavaPbr('pavement','pavement_02');
 loadPoltavaPbr('gravel','gravel');
+loadPoltavaPbr('paint','painted_plaster_wall');
+loadPoltavaPbr('woodFloor','wood_floor');
+loadPoltavaPbr('oldRoof','roof_tiles');
+loadPoltavaPbr('metal','metal_plate');
+loadPoltavaPbr('rust','rusty_metal');
+loadPoltavaPbr('concreteFloor','concrete_floor_01');
+loadPoltavaPbr('dirtPath','grass_path_3');
 
 // Player: articulated civilian character with clothing, face and walk-cycle pivots.
 const player=new THREE.Group();
