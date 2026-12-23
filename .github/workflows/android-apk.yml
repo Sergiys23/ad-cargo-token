@@ -44,7 +44,7 @@ jobs:
       - name: Download licensed Poltava PBR textures
         run: bash tools/download_assets.sh
       - name: Validate game code and downloaded asset library
-        run: python3 tools/validate_assets.py
+        run: REQUIRE_BUNDLED_ASSETS=1 python3 tools/validate_assets.py
       - name: Report bundled content
         run: |
           echo "GLB_MODELS=$(find app/src/main/assets/models -type f -name '*.glb' | wc -l)"
