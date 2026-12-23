@@ -47,6 +47,9 @@ if not asset_script.is_file() or not license_doc.is_file():
     sys.exit(1)
 asset_script_text = asset_script.read_text(encoding="utf-8")
 extended_script_text = (ROOT / "tools/download_extended_assets.py").read_text(encoding="utf-8")
+if "download_extended_assets.py" not in asset_script_text:
+    print("Extended CC0 asset downloader is not wired into the build")
+    sys.exit(1)
 if "playProceduralFootstep" not in html:
     print("Procedural surface footsteps are missing")
     sys.exit(1)
@@ -101,7 +104,6 @@ for required_asset in (
     "LICENSE-CC0-1.0.txt",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
-    "download_extended_assets.py",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
