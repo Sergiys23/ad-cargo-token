@@ -100,6 +100,11 @@ for required_asset in (
     "LICENSE-CC0-1.0.txt",
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
+    "download_extended_assets.py",
+    "1dd8e932402deb82422920df2e7fd079391e55d3",
+    "extras/suburban/building-type-a",
+    "extras/roads/light-curved",
+    "extras/nature/tree",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
@@ -131,6 +136,23 @@ if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
     if len(catalog) != 207:
         print(f"Expected 207 city kit models, found {len(catalog)}")
         sys.exit(1)
+    extra_manifest_path = asset_root / "models/extras/asset-manifest.json"
+    if not extra_manifest_path.is_file():
+        print("Extended CC0 model manifest is missing")
+        sys.exit(1)
+    extra_manifest = json.loads(extra_manifest_path.read_text(encoding="utf-8"))
+    if extra_manifest.get("model_count", 0) < 280:
+        print("Extended CC0 model library is incomplete")
+        sys.exit(1)
+    extra_refs = set(re.findall(r"loadLocalCityProps\('(extras/[^']+)'", html))
+    missing_extra = [name for name in sorted(extra_refs) if not (asset_root / "models" / f"{name}.glb").is_file()]
+    if missing_extra:
+        print("Referenced extended GLB assets are missing:", ", ".join(missing_extra))
+        sys.exit(1)
+    for license_file in ("License.txt", "README.md"):
+        if not (asset_root / "models/extras/licenses" / license_file).is_file():
+            print(f"Missing extended asset license evidence: {license_file}")
+            sys.exit(1)
     pbr_refs = re.findall(r"loadPoltavaPbr\('([^']+)'\s*,\s*'([^']+)'", html)
     for _material, slug in pbr_refs:
         for suffix in ("diff", "nor_gl", "rough"):
