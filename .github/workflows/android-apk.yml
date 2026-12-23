@@ -49,6 +49,8 @@ jobs:
         run: |
           echo "GLB_MODELS=$(find app/src/main/assets/models -type f -name '*.glb' | wc -l)"
           echo "PBR_TEXTURES=$(find app/src/main/assets/textures -type f -name '*.jpg' | wc -l)"
+          echo "EXTENDED_GLB_MODELS=$(find app/src/main/assets/models/extras -type f -name '*.glb' | wc -l)"
+          du -sh app/src/main/assets/models/extras
           du -sh app/src/main/assets/models app/src/main/assets/textures
       - name: Build debug APK
         run: |
