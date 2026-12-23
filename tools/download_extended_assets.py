@@ -55,7 +55,7 @@ with ThreadPoolExecutor(max_workers=10) as pool:
 license_entries = []
 for src in LICENSES:
     data = get(BASE + quote(src, safe="/"))
-    dst = OUT / "licenses" / Path(src).name
+    dst = OUT / "licenses" / (src.replace("/", "-"))
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(data)
     license_entries.append({"source":src,"file":str(dst.relative_to(Path("app/src/main/assets"))),"sha256":hashlib.sha256(data).hexdigest()})
