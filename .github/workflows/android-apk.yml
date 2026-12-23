@@ -43,6 +43,10 @@ jobs:
           echo "Three.js bytes: $(wc -c < app/src/main/assets/three.module.js)"
       - name: Download licensed Poltava PBR textures
         run: bash tools/download_assets.sh
+      - name: Bundle local RGBE loader
+        run: |
+          curl --fail --location --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js --output app/src/main/assets/RGBELoader.js
+          python3 -c "from pathlib import Path; p=Path('app/src/main/assets/RGBELoader.js'); s=p.read_text(); assert \"from 'three';\" in s; p.write_text(s.replace(\"from 'three';\", \"from './three.module.js';\"))"
       - name: Validate game code and downloaded asset library
         run: REQUIRE_BUNDLED_ASSETS=1 python3 tools/validate_assets.py
       - name: Report bundled content
