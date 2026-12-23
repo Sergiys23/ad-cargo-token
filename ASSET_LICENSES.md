@@ -38,6 +38,13 @@
 | Grass Path 3 | ґрунтові стежки й переходи | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/grass_path_3 |
 | Metal Plate | металеві вуличні та промислові деталі | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/metal_plate |
 
+## HDRI освітлення: Poly Haven
+
+- Чотири 2K HDR environment maps: Kloppenheim 02, Kloppenheim 06, Urban Alley 01, Urban Street 01.
+- Джерело: https://polyhaven.com/license, CC0.
+- У сцені активний Urban Street 01 для image-based lighting через PMREM; інші HDRI залишені в локальній бібліотеці для зміни погоди та часу доби.
+- HDRI-файли й контрольні суми перелічені в `hdr/hdri-manifest.json` та `ASSET_SHA256SUMS.txt`.
+
 ## Додаткова бібліотека міського середовища та природи
 
 - Джерело: https://github.com/petroulacl/fps-buildings-env-kit
