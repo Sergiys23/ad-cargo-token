@@ -38,6 +38,17 @@
 | Grass Path 3 | ґрунтові стежки й переходи | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/grass_path_3 |
 | Metal Plate | металеві вуличні та промислові деталі | diffuse, OpenGL normal, roughness | 2K | https://polyhaven.com/a/metal_plate |
 
+## Додаткова бібліотека міського середовища та природи
+
+- Джерело: https://github.com/petroulacl/fps-buildings-env-kit
+- Зафіксований upstream commit: `1dd8e932402deb82422920df2e7fd079391e55d3`.
+- Ліцензійні твердження: upstream README описує зібрані ресурси як CC0 / Public Domain; окремі License.txt включаються для Kenney City Kit Suburban, Kenney Modular Buildings та Kenney City Kit Roads.
+- Завантажуються лише GLB-файли з чотирьох каталогів: suburban buildings, modular building parts, city roads, Quaternius stylized vegetation.
+- Повний перелік оригінальних шляхів, SHA-256 та розміри зберігаються у `models/extras/asset-manifest.json`.
+- Файли ліцензій та README зберігаються в `models/extras/licenses/`.
+
+Цей набір розширює міську геометрію, дорожню інфраструктуру, фасади, парк і зелені зони. Частина модульних деталей залишається у бібліотеці для наступних районів та інтер'єрів.
+
 ## Програмні ресурси
 
 - Three.js 0.160.0: https://github.com/mrdoob/three.js, MIT License.
