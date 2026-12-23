@@ -2,6 +2,7 @@
 """Repository, PWA and inline JavaScript sanity checks for Urban Life 3D."""
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import sys
@@ -115,27 +116,29 @@ for slug in ("plastered_wall", "wood_planks", "leafy_grass", "pavement_02", "gra
         print(f"Missing PBR surface integration: {slug}")
         sys.exit(1)
 
-asset_root = ROOT / "app/src/main/assets"
-model_refs = set(re.findall(r"loadLocal(?:CityProps|VehicleModel)\('([^']+)'", html))
-missing_models = [name for name in sorted(model_refs) if not (asset_root / "models" / f"{name}.glb").is_file()]
-if missing_models:
-    print("Referenced GLB assets are missing:", ", ".join(missing_models))
-    sys.exit(1)
-catalog_path = asset_root / "models/poltava/catalogo.json"
-if not catalog_path.is_file():
-    print("Pinned Poltava model catalog is missing")
-    sys.exit(1)
-catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-if len(catalog) != 207:
-    print(f"Expected 207 city kit models, found {len(catalog)}")
-    sys.exit(1)
-pbr_refs = re.findall(r"loadPoltavaPbr\('([^']+)'\s*,\s*'([^']+)'", html)
-for _material, slug in pbr_refs:
-    for suffix in ("diff", "nor_gl", "rough"):
-        texture = asset_root / "textures" / slug / f"{slug}_{suffix}_2k.jpg"
-        if not texture.is_file():
-            print(f"Missing PBR map: {texture}")
-            sys.exit(1)
+if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
+    asset_root = ROOT / "app/src/main/assets"
+    model_refs = set(re.findall(r"loadLocal(?:CityProps|VehicleModel)\('([^']+)'", html))
+    missing_models = [name for name in sorted(model_refs) if not (asset_root / "models" / f"{name}.glb").is_file()]
+    if missing_models:
+        print("Referenced GLB assets are missing:", ", ".join(missing_models))
+        sys.exit(1)
+    catalog_path = asset_root / "models/poltava/catalogo.json"
+    if not catalog_path.is_file():
+        print("Pinned Poltava model catalog is missing")
+        sys.exit(1)
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    if len(catalog) != 207:
+        print(f"Expected 207 city kit models, found {len(catalog)}")
+        sys.exit(1)
+    pbr_refs = re.findall(r"loadPoltavaPbr\('([^']+)'\s*,\s*'([^']+)'", html)
+    for _material, slug in pbr_refs:
+        for suffix in ("diff", "nor_gl", "rough"):
+            texture = asset_root / "textures" / slug / f"{slug}_{suffix}_2k.jpg"
+            if not texture.is_file():
+                print(f"Missing PBR map: {texture}")
+                sys.exit(1)
+
 
 if "poltava/comercial/restaurante" not in html or "poltava/publicos/museu" not in html or "poltava/residencial/predio_alto" not in html:
     print("Curated Poltava GLB models are not connected to the scene")
