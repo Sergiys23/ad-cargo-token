@@ -46,6 +46,7 @@ if not asset_script.is_file() or not license_doc.is_file():
     print("Licensed asset pipeline or license register is missing")
     sys.exit(1)
 asset_script_text = asset_script.read_text(encoding="utf-8")
+extended_script_text = (ROOT / "tools/download_extended_assets.py").read_text(encoding="utf-8")
 if "playProceduralFootstep" not in html:
     print("Procedural surface footsteps are missing")
     sys.exit(1)
@@ -101,15 +102,17 @@ for required_asset in (
     "GLTFLoader.js",
     "ASSET_SHA256SUMS.txt",
     "download_extended_assets.py",
-    "1dd8e932402deb82422920df2e7fd079391e55d3",
-    "extras/suburban/building-type-a",
-    "extras/roads/light-curved",
-    "extras/nature/tree",
 ):
     if required_asset not in asset_script_text:
         print(f"Asset pipeline is missing: {required_asset}")
         sys.exit(1)
 
+if "1dd8e932402deb82422920df2e7fd079391e55d3" not in extended_script_text:
+    print("Extended CC0 source revision is not pinned")
+    sys.exit(1)
+if "extras/suburban/building-type-a" not in html or "extras/roads/light-curved" not in html or "extras/nature/tree" not in html:
+    print("Expanded city, road and vegetation models are not used in the scene")
+    sys.exit(1)
 if "cityModelCache" not in html or "getCityModel(file)" not in html:
     print("Shared GLTF asset cache is missing")
     sys.exit(1)
@@ -149,7 +152,7 @@ if os.environ.get('REQUIRE_BUNDLED_ASSETS') == '1':
     if missing_extra:
         print("Referenced extended GLB assets are missing:", ", ".join(missing_extra))
         sys.exit(1)
-    for license_file in ("License.txt", "README.md"):
+    for license_file in ("README.md", "buildings-kenney-city-kit-suburban-License.txt", "buildings-kenney-modular-buildings-License.txt", "props-kenney-city-kit-roads-License.txt"):
         if not (asset_root / "models/extras/licenses" / license_file).is_file():
             print(f"Missing extended asset license evidence: {license_file}")
             sys.exit(1)
