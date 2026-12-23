@@ -118,7 +118,7 @@ for required_asset in (
 if "1dd8e932402deb82422920df2e7fd079391e55d3" not in extended_script_text:
     print("Extended CC0 source revision is not pinned")
     sys.exit(1)
-if "extras/suburban/building-type-a" not in html or "extras/roads/light-curved" not in html or "extras/nature/tree" not in html:
+if "suburbanBlocks" not in html or "extras/suburban/" not in html or "extras/roads/light-curved" not in html or "extras/nature/tree" not in html:
     print("Expanded city, road and vegetation models are not used in the scene")
     sys.exit(1)
 if "cityModelCache" not in html or "getCityModel(file)" not in html:
