@@ -26,29 +26,36 @@ jobs:
     steps:
       - name: Checkout game
         uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
       - name: Bundle Three.js locally
         run: |
           mkdir -p app/src/main/assets
           curl --fail --location --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js --output app/src/main/assets/three.module.js
           test -s app/src/main/assets/three.module.js
           echo "Three.js bytes: $(wc -c < app/src/main/assets/three.module.js)"
+
       - name: Download licensed Poltava PBR textures
         run: bash tools/download_assets.sh
+
       - name: Bundle local RGBE loader
         run: |
           curl --fail --location --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js --output app/src/main/assets/RGBELoader.js
           python3 -c "from pathlib import Path; p=Path('app/src/main/assets/RGBELoader.js'); s=p.read_text(); assert \"from 'three';\" in s; p.write_text(s.replace(\"from 'three';\", \"from './three.module.js';\"))"
+
       - name: Validate game code and downloaded asset library
         run: REQUIRE_BUNDLED_ASSETS=1 python3 tools/validate_assets.py
+
       - name: Report bundled content
         run: |
           echo "GLB_MODELS=$(find app/src/main/assets/models -type f -name '*.glb' | wc -l)"
@@ -56,6 +63,7 @@ jobs:
           echo "EXTENDED_GLB_MODELS=$(find app/src/main/assets/models/extras -type f -name '*.glb' | wc -l)"
           du -sh app/src/main/assets/models/extras
           du -sh app/src/main/assets/models app/src/main/assets/textures
+
       - name: Build debug APK
         run: |
           for attempt in 1 2 3; do
@@ -70,6 +78,7 @@ jobs:
           done
           echo "All Gradle build attempts failed." >&2
           exit 1
+
       - name: Verify APK package, ZIP integrity and debug signature
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
@@ -79,10 +88,32 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | head -n 8
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -q "package: name='com.urbanlife3d'"
+          sha256sum "$APK" | tee app-debug.apk.sha256
+
       - name: Check APK alignment
         run: |
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -c -v 4 app/build/outputs/apk/debug/app-debug.apk
+
+      # Publish immediately after static validation. An emulator infrastructure failure
+      # must not hide a correctly built APK from the user.
+      - name: Report APK size
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          ls -lh "$APK"
+          stat -c 'APK_BYTES=%s' "$APK"
+
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: urban-life-3d-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Install APK on clean Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -90,23 +121,18 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
+            adb wait-for-device
+            adb shell getprop sys.boot_completed
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
             adb shell monkey -p com.urbanlife3d 1
             sleep 12
-            adb shell dumpsys package com.urbanlife3d | grep -q 'versionName=0.1.0'
-            if adb logcat -d -t 2500 | grep -E 'FATAL EXCEPTION|AndroidRuntime'; then exit 1; fi
-      - name: Report APK size
-        run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          test -s "$APK"
-          ls -lh "$APK"
-          stat -c 'APK_BYTES=%s' "$APK"
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: urban-life-3d-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+            adb shell dumpsys package com.urbanlife3d | grep -F 'versionName=0.1.0'
+            if adb logcat -d -s AndroidRuntime:E | grep -F 'FATAL EXCEPTION'; then
+              echo "Urban Life 3D crashed after launch." >&2
+              exit 1
+            fi
